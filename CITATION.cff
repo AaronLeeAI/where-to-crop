@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code or these measurements, please cite the repository and the paper draft."
+title: "Where to Crop, and How Much It Is Worth: Measurement Code for Budget-Constrained Resolution Allocation"
+abstract: >-
+  Measurement infrastructure and released results for a study of where to spend a fixed
+  inference budget in tiny-object detection. Five arms (uniform tiling, a five-seed random
+  control, density routing, utility scoring, cross-image allocation), COCO AP by
+  original-image extent bucket, paired bootstrap over images, and a frozen decision rule.
+version: 1.0.0
+date-released: 2026-12-08
+license: MIT
+type: software
+authors:
+  - name: "AaronLeeAI"
+    alias: "Vytal"
+repository-code: "https://github.com/AaronLeeAI/where-to-crop"
+keywords:
+  - tiny object detection
+  - aerial imagery
+  - inference budget
+  - crop placement
+  - reproducibility

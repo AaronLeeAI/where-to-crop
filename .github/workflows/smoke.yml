@@ -1,0 +1,26 @@
+name: smoke
+
+# The two self-tests do not need datasets, weights or a GPU: they generate synthetic
+# detections, run the five arms, score them and check the paired bootstrap.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: install
+        run: |
+          python -m pip install --quiet numpy pycocotools pyyaml matplotlib
+      - name: scorer self-test (paired bootstrap + identical-arm check)
+        run: python gonogo/eval_paired_bootstrap.py --selftest --replicates 60
+      - name: pipeline self-test (five arms, ledger, decision)
+        run: python gonogo/produce_preds.py --selftest --replicates 40
