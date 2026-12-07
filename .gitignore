@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv*/
+assets/
+*.pth
+*.pt
+*.onnx
+**/preds*.json
+**/gt.json
+**/arms/
+_*/ 

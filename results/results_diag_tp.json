@@ -1,0 +1,36 @@
+{
+  "cand_vs_current": {
+    "ref": "current_rule",
+    "point": {
+      "cross_image_alloc": 0.07917552976698543,
+      "current_rule": 0.07885403473189996
+    },
+    "paired": {
+      "cross_image_alloc": {
+        "mean": 0.00042181005532158325,
+        "lo": -0.0010946577097872027,
+        "hi": 0.002195344100043714,
+        "p_gt0": 0.71,
+        "excludes_zero": false,
+        "n": 200
+      }
+    }
+  },
+  "current_vs_uniform": {
+    "ref": "uniform",
+    "point": {
+      "current_rule": 0.07885403473189996,
+      "uniform": 0.0570015856907221
+    },
+    "paired": {
+      "current_rule": {
+        "mean": 0.02223416721883317,
+        "lo": 0.014052979885237174,
+        "hi": 0.031156662002073555,
+        "p_gt0": 1.0,
+        "excludes_zero": true,
+        "n": 200
+      }
+    }
+  }
+}

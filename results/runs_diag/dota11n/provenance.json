@@ -1,0 +1,62 @@
+{
+  "cross_image_alloc/r1": {
+    "conf": 0.001,
+    "detector": "YOLO11n-DOTA (12ep, AABB)",
+    "detector_class": "UltralyticsDetector",
+    "g": 3,
+    "imgsz": 1024,
+    "k": 2,
+    "m": 3.0,
+    "preds_file": "preds.json",
+    "weights": "/data1/ljw/runs/detect/runs/dota11n_fix/weights/best.pt",
+    "weights_sha256": "70882a6dc6d1f5483a7cbf0931e15b4c46db46db08f4774af2d620310916c500"
+  },
+  "current_rule/r1": {
+    "conf": 0.001,
+    "detector": "YOLO11n-DOTA (12ep, AABB)",
+    "detector_class": "UltralyticsDetector",
+    "g": 3,
+    "imgsz": 1024,
+    "k": 2,
+    "m": 3.0,
+    "preds_file": "preds.json",
+    "weights": "/data1/ljw/runs/detect/runs/dota11n_fix/weights/best.pt",
+    "weights_sha256": "70882a6dc6d1f5483a7cbf0931e15b4c46db46db08f4774af2d620310916c500"
+  },
+  "learned_topk/r1": {
+    "conf": 0.001,
+    "detector": "YOLO11n-DOTA (12ep, AABB)",
+    "detector_class": "UltralyticsDetector",
+    "g": 3,
+    "imgsz": 1024,
+    "k": 2,
+    "m": 3.0,
+    "preds_file": "preds.json",
+    "weights": "/data1/ljw/runs/detect/runs/dota11n_fix/weights/best.pt",
+    "weights_sha256": "70882a6dc6d1f5483a7cbf0931e15b4c46db46db08f4774af2d620310916c500"
+  },
+  "random/r1": {
+    "conf": 0.001,
+    "detector": "YOLO11n-DOTA (12ep, AABB)",
+    "detector_class": "UltralyticsDetector",
+    "g": 3,
+    "imgsz": 1024,
+    "k": 2,
+    "m": 3.0,
+    "preds_file": "preds_r1.json",
+    "weights": "/data1/ljw/runs/detect/runs/dota11n_fix/weights/best.pt",
+    "weights_sha256": "70882a6dc6d1f5483a7cbf0931e15b4c46db46db08f4774af2d620310916c500"
+  },
+  "uniform/r1": {
+    "conf": 0.001,
+    "detector": "YOLO11n-DOTA (12ep, AABB)",
+    "detector_class": "UltralyticsDetector",
+    "g": 3,
+    "imgsz": 1024,
+    "k": 2,
+    "m": 3.0,
+    "preds_file": "preds.json",
+    "weights": "/data1/ljw/runs/detect/runs/dota11n_fix/weights/best.pt",
+    "weights_sha256": "70882a6dc6d1f5483a7cbf0931e15b4c46db46db08f4774af2d620310916c500"
+  }
+}

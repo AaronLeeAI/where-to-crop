@@ -1,0 +1,80 @@
+{
+  "summary": {
+    "generated_utc": "2026-12-06T15:49:46+00:00",
+    "config_sha256": "22e87b12fc690f6fb1f1ca9444ed3213a4cd18a956e849dbfd38b352089ea8c8",
+    "bucket_extent_px": [
+      0.0,
+      8.0
+    ],
+    "replicates": 200,
+    "cells": 1,
+    "decided": 1,
+    "passing_cells": [],
+    "detectors_passing": [],
+    "min_detectors_required": 2,
+    "overall_ap_ok": true,
+    "cost_ledger_complete": false,
+    "verdict": "INCOMPLETE"
+  },
+  "cells": [
+    {
+      "cell": "visdrone_dfine",
+      "dataset": "VisDrone-val",
+      "detector": "D-FINE-N",
+      "role": "primary",
+      "status": "inconclusive",
+      "notes": [],
+      "primary_point": {
+        "uniform": 0.00676173670917568,
+        "random": 0.01774098626764458,
+        "current_rule": 0.055787731124837536,
+        "learned_topk": 0.04082856238731,
+        "cross_image_alloc": 0.055818854151119535
+      },
+      "strongest_baseline": "current_rule",
+      "n_runs": {
+        "cross_image_alloc": 1,
+        "current_rule": 1
+      },
+      "primary": {
+        "candidate": 0.055818854151119535,
+        "baseline": 0.055787731124837536,
+        "delta": 2.2031325364318017e-05,
+        "ci": [
+          -1.3864740962216298e-05,
+          6.880613408007612e-05
+        ],
+        "p_gt0": 0.76,
+        "pass": false
+      },
+      "overall_point": {
+        "uniform": 0.18213644076532856,
+        "random": 0.18792792250129975,
+        "current_rule": 0.20764887772772844,
+        "learned_topk": 0.20777978517691767,
+        "cross_image_alloc": 0.20759982563129292
+      },
+      "overall": {
+        "candidate": 0.20759982563129292,
+        "baseline": 0.20764887772772844,
+        "drop": 4.905209643552011e-05,
+        "ok": true,
+        "ci": [
+          -0.0001942948634373602,
+          -1.9792833332033003e-07
+        ]
+      },
+      "ledger": {
+        "present": true,
+        "complete": false,
+        "missing": [
+          "cross_image_alloc.gflops_at_640",
+          "current_rule.gflops_at_640",
+          "learned_topk.gflops_at_640",
+          "random.gflops_at_640",
+          "uniform.gflops_at_640"
+        ]
+      }
+    }
+  ]
+}

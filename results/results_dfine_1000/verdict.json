@@ -1,0 +1,74 @@
+{
+  "summary": {
+    "generated_utc": "2026-12-06T18:00:09+00:00",
+    "config_sha256": "22e87b12fc690f6fb1f1ca9444ed3213a4cd18a956e849dbfd38b352089ea8c8",
+    "bucket_extent_px": [
+      0.0,
+      8.0
+    ],
+    "replicates": 1000,
+    "cells": 1,
+    "decided": 1,
+    "passing_cells": [],
+    "detectors_passing": [],
+    "min_detectors_required": 2,
+    "overall_ap_ok": true,
+    "cost_ledger_complete": true,
+    "verdict": "INCOMPLETE"
+  },
+  "cells": [
+    {
+      "cell": "visdrone_dfine",
+      "dataset": "VisDrone-val",
+      "detector": "D-FINE-N",
+      "role": "primary",
+      "status": "inconclusive",
+      "notes": [],
+      "primary_point": {
+        "uniform": 0.00676173670917568,
+        "random": 0.01774098626764458,
+        "current_rule": 0.055787731124837536,
+        "learned_topk": 0.04082856238731,
+        "cross_image_alloc": 0.055818854151119535
+      },
+      "strongest_baseline": "current_rule",
+      "n_runs": {
+        "cross_image_alloc": 1,
+        "current_rule": 1
+      },
+      "primary": {
+        "candidate": 0.055818854151119535,
+        "baseline": 0.055787731124837536,
+        "delta": 2.030061298438667e-05,
+        "ci": [
+          -1.835968774736678e-05,
+          8.107706590927272e-05
+        ],
+        "p_gt0": 0.708,
+        "pass": false
+      },
+      "overall_point": {
+        "uniform": 0.18213644076532856,
+        "random": 0.18792792250129975,
+        "current_rule": 0.20764887772772844,
+        "learned_topk": 0.20777978517691767,
+        "cross_image_alloc": 0.20759982563129292
+      },
+      "overall": {
+        "candidate": 0.20759982563129292,
+        "baseline": 0.20764887772772844,
+        "drop": 4.905209643552011e-05,
+        "ok": true,
+        "ci": [
+          -0.00017458624576630055,
+          0.0
+        ]
+      },
+      "ledger": {
+        "present": true,
+        "complete": true,
+        "missing": []
+      }
+    }
+  ]
+}

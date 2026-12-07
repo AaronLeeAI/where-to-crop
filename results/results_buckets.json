@@ -1,0 +1,68 @@
+{
+  "D-FINE-N": {
+    "0-8": {
+      "uniform": 0.0068,
+      "current_rule": 0.0558
+    },
+    "8-16": {
+      "uniform": 0.0528,
+      "current_rule": 0.1013
+    },
+    "16-32": {
+      "uniform": 0.1341,
+      "current_rule": 0.1655
+    },
+    "32-64": {
+      "uniform": 0.2654,
+      "current_rule": 0.2709
+    },
+    "64-1000000": {
+      "uniform": 0.4292,
+      "current_rule": 0.4414
+    }
+  },
+  "RT-DETR-L": {
+    "0-8": {
+      "uniform": 0.0401,
+      "current_rule": 0.0643
+    },
+    "8-16": {
+      "uniform": 0.0962,
+      "current_rule": 0.1347
+    },
+    "16-32": {
+      "uniform": 0.2023,
+      "current_rule": 0.2231
+    },
+    "32-64": {
+      "uniform": 0.3441,
+      "current_rule": 0.3461
+    },
+    "64-1000000": {
+      "uniform": 0.4646,
+      "current_rule": 0.4655
+    }
+  },
+  "YOLO11n@640": {
+    "0-8": {
+      "uniform": 0.0045,
+      "current_rule": 0.0405
+    },
+    "8-16": {
+      "uniform": 0.0313,
+      "current_rule": 0.1
+    },
+    "16-32": {
+      "uniform": 0.0893,
+      "current_rule": 0.1386
+    },
+    "32-64": {
+      "uniform": 0.2138,
+      "current_rule": 0.2236
+    },
+    "64-1000000": {
+      "uniform": 0.4069,
+      "current_rule": 0.4148
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "created_utc": "2026-12-04T02:10:16+00:00",
+  "config": "/data1/ljw/run_20261203/deliverables/gonogo/config_matrix.yaml",
+  "config_sha256": "22e87b12fc690f6fb1f1ca9444ed3213a4cd18a956e849dbfd38b352089ea8c8",
+  "experiment": "gonogo_cross_image_budget",
+  "hypothesis": "在总前向预算不变（≈3x/图）的前提下，把裁剪预算从\"每图固定两窗\" 改为\"batch 内按预测小目标缺口重分配 k∈[1,3]\"，可在 <8px AP50:95 上 稳定优于同成本随机放置与现规则；若不能优于复现的 learned top-k，则不走方法路线。",
+  "primary_comparison": "cross_image_alloc vs max(random, current_rule, learned_topk)",
+  "primary_subset": "extent_lt_8px",
+  "arms_spec": [
+    {
+      "id": "uniform",
+      "kind": "baseline_fixed",
+      "desc": "均匀铺窗，同面积同窗数，位置与预测无关",
+      "rows_expected_in_ledger": 1
+    },
+    {
+      "id": "random",
+      "kind": "control",
+      "desc": "等预算随机放置，窗大小/窗数与候选臂逐图相同；需 N>=5 次随机种子取均值，并报离散度",
+      "rows_expected_in_ledger": 5
+    },
+    {
+      "id": "current_rule",
+      "kind": "incumbent",
+      "desc": "现稿 density 或 centroid 规则（每图 <=2 窗），作为\"不升级也能拿到的下界\"",
+      "rows_expected_in_ledger": 1
+    },
+    {
+      "id": "learned_topk",
+      "kind": "reproduced_baseline",
+      "desc": "复现的同类最强——ViCrop-Det 的 SAE 注意力熵选窗，或 MRU 式 HGB 效用回归；取成本更低者",
+      "rows_expected_in_ledger": 1
+    },
+    {
+      "id": "cross_image_alloc",
+      "kind": "candidate",
+      "desc": "本文候选——batch 内按预测小目标缺口做预算再分配（k∈[1,3]），总和固定",
+      "rows_expected_in_ledger": 1
+    }
+  ],
+  "cells": [
+    {
+      "id": "visdrone_dfine",
+      "dataset": "VisDrone-val",
+      "detector": "D-FINE-N",
+      "role": "primary",
+      "gt": "runs/visdrone_dfine/gt.json",
+      "ledger": "runs/visdrone_dfine/ledger.csv",
+      "arms": {
+        "uniform": "runs/visdrone_dfine/arms/uniform/preds.json",
+        "random": "runs/visdrone_dfine/arms/random/preds.json",
+        "current_rule": "runs/visdrone_dfine/arms/current_rule/preds.json",
+        "learned_topk": "runs/visdrone_dfine/arms/learned_topk/preds.json",
+        "cross_image_alloc": "runs/visdrone_dfine/arms/cross_image_alloc/preds.json"
+      }
+    },
+    {
+      "id": "visdrone_rtdetr",
+      "dataset": "VisDrone-val",
+      "detector": "RT-DETR-L",
+      "role": "primary_hard",
+      "gt": "runs/visdrone_rtdetr/gt.json",
+      "ledger": "runs/visdrone_rtdetr/ledger.csv",
+      "arms": {
+        "uniform": "runs/visdrone_rtdetr/arms/uniform/preds.json",
+        "random": "runs/visdrone_rtdetr/arms/random/preds.json",
+        "current_rule": "runs/visdrone_rtdetr/arms/current_rule/preds.json",
+        "learned_topk": "runs/visdrone_rtdetr/arms/learned_topk/preds.json",
+        "cross_image_alloc": "runs/visdrone_rtdetr/arms/cross_image_alloc/preds.json"
+      }
+    },
+    {
+      "id": "aitod_dfine",
+      "dataset": "AI-TOD-val",
+      "detector": "D-FINE-N",
+      "role": "primary",
+      "gt": "runs/aitod_dfine/gt.json",
+      "ledger": "runs/aitod_dfine/ledger.csv",
+      "arms": {
+        "uniform": "runs/aitod_dfine/arms/uniform/preds.json",
+        "random": "runs/aitod_dfine/arms/random/preds.json",
+        "current_rule": "runs/aitod_dfine/arms/current_rule/preds.json",
+        "learned_topk": "runs/aitod_dfine/arms/learned_topk/preds.json",
+        "cross_image_alloc": "runs/aitod_dfine/arms/cross_image_alloc/preds.json"
+      }
+    },
+    {
+      "id": "aitod_yolo26n",
+      "dataset": "AI-TOD-val",
+      "detector": "YOLO26n",
+      "role": "secondary",
+      "gt": "runs/aitod_yolo26n/gt.json",
+      "ledger": "runs/aitod_yolo26n/ledger.csv",
+      "arms": {
+        "uniform": "runs/aitod_yolo26n/arms/uniform/preds.json",
+        "random": "runs/aitod_yolo26n/arms/random/preds.json",
+        "current_rule": "runs/aitod_yolo26n/arms/current_rule/preds.json",
+        "learned_topk": "runs/aitod_yolo26n/arms/learned_topk/preds.json",
+        "cross_image_alloc": "runs/aitod_yolo26n/arms/cross_image_alloc/preds.json"
+      }
+    }
+  ]
+}

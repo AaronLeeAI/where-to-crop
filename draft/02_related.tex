@@ -1,0 +1,151 @@
+% =====================================================================
+% Section 2 draft — Related Work (three lines -> gap -> our problem level)
+% =====================================================================
+
+\section{Related Work}
+\label{sec:related}
+
+Three lines of work touch the question of where to spend resolution. They differ in what they
+vary and, more importantly, in what they report, and that difference is precisely the gap this
+paper addresses.
+
+\subsection{Line 1: slicing and tiling at inference time}
+\label{sec:rel-slicing}
+
+Slicing Aided Hyper Inference~\cite{sahi2022} established the practical recipe: cut the frame into
+overlapping tiles, run the detector on each, merge. It fixes the geometry and exposes the slicing
+parameters (tile size, overlap, score threshold) as knobs. Recent descendants keep the knobs but
+make the procedure training-free and detector-agnostic, and adapt the granularity using object
+density~\cite{gois2025}; others replace fixed grids by attention-guided
+cropping~\cite{vicro_pdet2026} or reorganise the merge step~\cite{asahi2026}.
+
+Two properties of this line matter for us. First, the cost model is almost always the number of
+tiles, and the accuracy is reported as one number per dataset. Second, when a budget-matched
+random control is included at all~\cite{vicro_pdet2026}, it is included to demonstrate that the
+proposed signal beats random, not to calibrate how much the signal is worth as the detector
+changes. The random control in our protocol plays the second role, which is why we repeat it over
+five seeds and report its dispersion rather than a single draw.
+
+\subsection{Line 2: redefining the budget allocation problem}
+\label{sec:rel-budget}
+
+A more recent line moves the decision up a level. GRAIN~\cite{grain2026} reframes per-image
+cropping as shared-budget re-observation across a batch, scoring resolution deficit, searching
+window layouts with a two-dimensional prefix sum, and allocating globally with a submodular
+surrogate and a greedy $(1-1/e)$ guarantee, validated on seventeen frozen detectors across five
+families. That is the strongest form of the \emph{allocation} question, and it makes a
+per-image, two-window study look like a special case.
+
+We therefore treat allocation as a hypothesis to test rather than a contribution to claim. Our
+candidate arm keeps the batch total and reallocates windows by predicted deficit --- the weakest
+version of the GRAIN idea, chosen so that it can be implemented without training and compared
+under the same frozen protocol. It fails to beat the per-image rule on every setting we ran
+(Section~\ref{sec:rq5}), and the failure is informative: the premise that some images have
+nothing small to find does not hold in dense aerial validation sets. Reporting that boundary is
+more useful to a reader than another allocation heuristic.
+
+\subsection{Line 3: making the empirical claim falsifiable}
+\label{sec:rel-method}
+
+The third line is methodological. SCAHI~\cite{scahi2026} turns ``does slicing pay off?'' into
+pre-registered hypotheses, tunes on a calibration split, evaluates once on a held-out split, and
+uses paired bootstrap; it also shows that changing only the merge step is worth several AP
+points. Work on zoom-in frameworks~\cite{zoomdet2026} and marginal-utility
+re-observation~\cite{mru2026} demonstrates that a single named mechanism can be carried through
+training, inference and box transformation with a full efficiency table.
+
+We borrow the methodological discipline and drop the mechanism claim. The protocol in
+Section~\ref{sec:protocol} is pre-registered with a frozen decision rule and a declared failure
+branch, the intervals are paired over images, and the merge rule is held constant across arms
+precisely because SCAHI shows how much it can move the result. What we do not do is propose a new
+selector: the density and utility arms exist to establish the size of the effect that any selector
+could hope to capture.
+
+
+\begin{table*}[t]
+\centering
+\caption{Positioning. Varies: what the paper treats as a free variable. Matched control: a
+same-size, same-count window arm independent of predictions. Ratio curve: the placement ratio is
+reported across operating points, not at one. Eff.: efficiency table with params/FLOPs/latency.}
+\label{tab:positioning}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.2cm}ccc>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+Method & Varies & Matched control & Ratio curve & Eff. & Reported as \\
+\midrule
+SAHI~\cite{sahi2022}             & tile size, overlap, score threshold & --      & --      & partial & single AP per dataset \\
+GOIS~\cite{gois2025}             & slicing granularity, object density & --      & --      & --      & single AP per dataset \\
+ViCrop-Det~\cite{vicro_pdet2026} & decoder attention entropy, top-$K$  & yes     & --      & yes     & AP + FPS, few settings \\
+GRAIN~\cite{grain2026}           & cross-image budget, window layout    & yes     & partial & yes     & 102 settings as win counts \\
+SCAHI~\cite{scahi2026}           & slicing on/off, merge rule           & --      & --      & yes     & pre-registered hypotheses \\
+ZoomDet~\cite{zoomdet2026}       & learned non-uniform sampling grid    & --      & --      & yes     & AP on six datasets \\
+Ours                             & detector, resolution, domain         & yes     & yes     & yes     & ratio curve over seven points \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{In-network methods, and why the detector is frozen here}
+\label{sec:rel-innet}
+
+A parallel literature improves tiny-object accuracy inside the network, through feature
+pyramids~\cite{fpn2017}, label assignment~\cite{nwd2021}, noise-free training~\cite{domedetr2025}
+or frequency-domain fusion~\cite{dgdetr2026}, typically reporting $+1$ to $+3$ AP with a full
+efficiency table. These methods change what the detector can see; we change only where it looks.
+Keeping the detector frozen is not a claim that in-network methods are unnecessary --- it is the
+control that makes a placement effect attributable to placement.
+
+
+\subsection{What each line contributes, quantitatively}
+\label{sec:rel-numbers}
+
+It is worth stating the reported magnitudes side by side, because they are the numbers our curve
+has to explain.
+
+\textbf{Slicing.} SAHI~\cite{sahi2022} reports consistent but dataset-dependent gains from
+overlapping tiles and establishes the recipe that most later work inherits; its cost model is the
+number of tiles, with no matched control. GOIS~\cite{gois2025} adapts slice size, overlap and NMS
+threshold from object density in a coarse-then-fine schedule, and reports its largest gains on
+models not fine-tuned on the target domain, where domain mismatch is itself a confound.
+ViCrop-Det~\cite{vicro_pdet2026} replaces the fixed grid with decoder attention entropy and a
+top-$K$ selector, and reports $+1.7$ to $+2.6$ mAP$_{50}$ on VisDrone with $+3.8$ to $+4.8$ on the
+small-object subset at $33.9$--$38.6$ FPS; it also includes a same-budget random control
+($37.5\to38.9$ on VisDrone), which is the closest existing protocol to ours.
+
+\textbf{Budget allocation.} GRAIN~\cite{grain2026} is the most complete statement of the allocation
+view: a resolution-deficit score, a prefix-sum window search, a global heap allocation with a
+submodular surrogate and a $(1-1/e)$ guarantee, evaluated on seventeen frozen detectors from five
+families with $102$ AP settings, $100$ of which it wins, and $70$ of $78$ paired bootstrap
+intervals positive. It also reports TensorRT FP16 latency with p95 and CPU planning cost. This is
+the standard our measurement has to meet on the efficiency axis, and the reason we report planning
+overhead and worst-case latency per arm rather than a single throughput number.
+
+\textbf{Empirical discipline.} SCAHI~\cite{scahi2026} pre-registers four questions, tunes on a
+calibration split, evaluates once on a held-out split and uses $1000$ paired bootstrap replicates;
+it reports that changing only the merge step is worth $+2.3$ to $+4.0$ mAP$_{50}$, and that a
+single-pass 2048-px model beats a 1280-px slicing pipeline by $2.8$--$3.5$ AP at a fraction of the
+cost ($128$ GFLOPs and $9.6$ ms against $562$ GFLOPs and $50.8$ ms). That result is the strongest
+existing evidence for the mechanism we formalise in Section~\ref{sec:rq2}: resolution beats
+slicing when resolution is available.
+
+\textbf{Named mechanisms.} ZoomDet~\cite{zoomdet2026} learns a non-uniform sampling grid with a
+$683$K-parameter offset network and a corner-aligned box transform (round-trip IoU above $92\%$),
+adding $+0.7$M parameters, $+5.9$ GFLOPs and $+3.2$ ms, and reports on six datasets.
+MRU-YOLO~\cite{mru2026} scores nine candidate regions with a histogram-gradient-boosting utility
+regressor over a $26$-dimensional state, selects the top two, and reports $+2.32$ and $+3.28$
+mAP$_{50:95}$ over three seeds with NDCG@2 and throughput. Both are single named mechanisms with
+one operating point each --- exactly the reporting pattern our curve is meant to complement rather
+than replace.
+
+\subsection{The gap, and the problem level we adopt}
+\label{sec:rel-gap}
+
+Across the three lines the reporting pattern is uniform: one operating point, one number, one
+dataset family. The exception is GRAIN, which changes the problem level rather than calibrating it.
+
+The gap is therefore not a missing method but a missing \emph{response curve}. A practitioner
+choosing between tiling and placement needs to know how the advantage behaves when the detector
+is stronger, the input resolution higher, or the scene format larger --- and needs the answer in a
+form that can be reproduced without re-running a study. We adopt that as the problem: hold the
+detector, the windows, the merge and the scoring fixed; sweep the operating point; report the
+curve, its mechanism, its upper bound, and the one allocation hypothesis that did not survive.

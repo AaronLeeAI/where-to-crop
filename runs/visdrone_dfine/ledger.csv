@@ -1,0 +1,10 @@
+arm,run_id,params_M,gflops_at_640,latency_p50_ms,latency_p95_ms,planning_overhead_ms,worst_case_latency_ms,device,forwards_per_image,seed,checkpoint,preds_file,notes
+uniform,r1,3.727,7.12,111.81,65.98,0.890,443.64,0,3.000,TODO,best_stg1.pth,preds.json,
+random,r1,3.727,7.12,111.02,50.56,0.874,405.02,0,3.000,TODO,best_stg1.pth,preds_r1.json,
+random,r2,3.727,7.12,118.27,62.67,0.951,652.51,0,3.000,TODO,best_stg1.pth,preds_r2.json,
+random,r3,3.727,7.12,110.57,49.68,0.863,388.17,0,3.000,TODO,best_stg1.pth,preds_r3.json,
+random,r4,3.727,7.12,118.24,53.77,0.885,427.36,0,3.000,TODO,best_stg1.pth,preds_r4.json,
+random,r5,3.727,7.12,113.24,59.86,0.923,444.06,0,3.000,TODO,best_stg1.pth,preds_r5.json,
+current_rule,r1,3.727,7.12,112.19,52.76,0.878,598.97,0,3.000,TODO,best_stg1.pth,preds.json,
+learned_topk,r1,3.727,7.12,111.95,49.80,0.881,170.83,0,3.000,TODO,best_stg1.pth,preds.json,
+cross_image_alloc,r1,3.727,7.12,112.06,49.58,3.628,598.56,0,3.000,TODO,best_stg1.pth,preds.json,

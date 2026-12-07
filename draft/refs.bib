@@ -1,0 +1,511 @@
+% =============================================================================
+% refs_verified.bib —— 只收录【已联网核实到出处】的条目（2026-10-01）
+% 核实方式（两条路，都实测有效）：
+%   (a) 抓 arxiv.org/abs/<id> —— 读 Comments / Journal-ref（ASAHI、DenseScout、SAHI、D-FINE、RT-DETR 走这条）
+%   (b) 查 OpenAlex —— https://api.openalex.org/works?filter=title.search:<title>&select=title,publication_year,doi,type,biblio,primary_location
+%       （拿卷期页码/会议全称；VisDrone / FPN / Focal Loss 走这条）
+%   (c) 按 DOI 直查 Crossref —— https://api.crossref.org/works/<doi>   ← **最稳、实测不限流**（2026-10-02 连查 3 条全通）
+%       适合"已知 DOI、只补卷期页码/会议全称"的场景；也是 IEEE 系 (10.1109/*) 的权威源
+% ⚠️ DBLP 被 Anubis 反爬拦截、Semantic Scholar API 常 429 ⇒ 不要依赖这两个
+% 纪律：**未经核实的条目一律不写**；缺的字段（页码/卷期）宁缺勿造
+% =============================================================================
+
+% ---------------------------------------------------------------- 同赛道（核心，必须正面处理）
+
+% ---------------------------------------------------------------------------
+% ADDED 2026-10-08. Online verification:
+%   * NE-CDMNet -- title/authors/venue confirmed via IEEE Xplore search result
+%     (document 10720215) and Baidu Xueshu (Zhe Guo, Guoling Bi, Hengyi Lv,
+%     IEEE TGRS, 2024).  DOI / volume / pages NOT confirmed -> left in `note`.
+%     IEEE Xplore and DBLP both block automated fetching (JS / Anubis), so these
+%     three fields still need ONE manual lookup before submission.
+%   * Dome-DETR -- title, all 8 authors, andvenue confirmed directly from
+%     arXiv:2505.05741 (Comments field: "Accepted by ACM Multimedia 2025").
+%     Official ACM DOI/pages still need manual completion.
+%   * STONE -- RESOLVED 2026-10-08 from the authors' own PDF
+%     (00_文献\查新_待读\STONE.pdf). It is "A Submodular Optimization Framework for
+%     Active 3D Object Detection" (Mao, Maharana, Iyer, Guo; NeurIPS 2024).
+%     The internal novelty audit had listed it as a tiny-object-detection competitor
+%     that MUST be rebutted -- that is WRONG: it is active learning for LiDAR-based 3D
+%     detection. Its only overlap with this paper is the use of submodular optimization.
+%     Consequently it is NOT placed in the competitor table. The entry is kept here but
+%     is INTENTIONALLY UNREFERENCED until a submodular-optimisation section exists in
+%     the manuscript; at that point cite it there (bibtex will report it as orphaned
+%     until then, which is expected).
+%   * DG-DETR -- metadata confirmed 2026-10-08 (Wang & Yang, Image and Vision Computing
+%     2026, PII S0262885626002970); DOI/volume/pages still need one manual lookup.
+% ---------------------------------------------------------------------------
+@inproceedings{dmnet2020,
+  author       = {Li, Changlin and Yang, Taojiannan and Zhu, Sijie and Chen, Chen and Guan, Shanyue},
+  title        = {Density Map Guided Object Detection in Aerial Images},
+  booktitle    = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops (EarthVision)},
+  year         = {2020},
+  eprint       = {2004.05520},
+  archivePrefix= {arXiv},
+  note         = {Authors and venue confirmed from arXiv:2004.05520 (Comments: CVPR 2020 EarthVision Workshop).}
+}
+
+@inproceedings{cdmnet2021,
+  author    = {Duan, Chengzhen and Wei, Zhiwei and Zhang, Chi and Qu, Siying and Wang, Hongpeng},
+  title     = {Coarse-Grained Density Map Guided Object Detection in Aerial Images},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV) Workshops},
+  month     = {October},
+  year      = {2021},
+  pages     = {2789--2798},
+  note      = {BibTeX taken verbatim from the CVF open-access page.}
+}
+
+@article{gois2025,
+  author  = {Muzammul, Muhammad and Li, Xuewei and Li, Xi},
+  title   = {Enhancing Tiny Object Detection Using Guided Object Inference Slicing ({GOIS}): An efficient dynamic adaptive framework for fine-tuned and non-fine-tuned deep learning models},
+  journal = {Neurocomputing},
+  volume  = {640},
+  pages   = {130327},
+  year    = {2025},
+  doi     = {10.1016/j.neucom.2025.130327},
+  note    = {Closest known published work to ours. Metadata via Crossref 2026-10-08.
+             Method statements taken from the Crossref record, the Research Square preprint
+             (10.21203/rs.3.rs-5780163/v1) and the official repository
+             github.com/MMUZAMMUL/GOIS: density-guided, training-free, detector-agnostic,
+             two-stage coarse-to-fine slicing; no separate learned ROI module; no compute
+             budget reported. FULL TEXT STILL TO BE OBTAINED.}
+}
+
+@inproceedings{stone2024,
+  author    = {Mao, Ruiyu and Maharana, Sarthak Kumar and Iyer, Rishabh K. and Guo, Yunhui},
+  title     = {{STONE}: A Submodular Optimization Framework for Active {3D} Object Detection},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2024},
+  note      = {38th Conference on Neural Information Processing Systems; DOI 10.52202/079017-1530; p.~48292.
+               Metadata read directly from the authors' PDF in 00\_文献\查新_待读\STONE.pdf ---
+               NOTE: this is ACTIVE 3D DETECTION (LiDAR data selection), NOT a tiny-object-detection
+               competitor. Its only overlap with this paper is the use of submodular optimization.}
+}
+
+@article{dgdetr2026,
+  author  = {Wang, Shengbo and Yang, Wenzhu},
+  title   = {{DG-DETR}: Density-guided dynamic query detection transformer for efficient tiny-object detection},
+  journal = {Image and Vision Computing},
+  volume  = {175},
+  pages   = {106190},
+  year    = {2026},
+  doi     = {10.1016/j.imavis.2026.106190},
+  note    = {Metadata via Crossref API, 2026-10-08. CAUTION: an UNRELATED paper shares the
+             acronym DG-DETR --- ``DG-DETR: Toward Domain Generalized Detection Transformer''
+             (Pattern Recognition Letters, DOI 10.1016/j.patrec.2025.11.023, arXiv:2504.19574).
+             That one concerns domain generalisation; it is NOT cited here.}
+}
+
+@article{necdmnet2024,
+  author  = {Guo, Zhe and Bi, Guoling and Lv, Hengyi and Feng, Yang and Zhang, Yisa and Sun, Ming},
+  title   = {No-Extra Components Density Map Cropping Guided Object Detection in Aerial Images},
+  journal = {IEEE Transactions on Geoscience and Remote Sensing},
+  volume  = {62},
+  year    = {2024},
+  pages   = {5644813},
+  doi     = {10.1109/TGRS.2024.3481415},
+  note    = {Art. no. 5644813. Metadata read directly from the publisher PDF in
+             00\_文献\查新_待读\ (IEEE TGRS vol.~62, 2024, DOI 10.1109/TGRS.2024.3481415).
+             Its crop policy is derived from a density map built from GROUND-TRUTH object
+             annotations (Gaussian kernels, Sec.~III-B, Algorithm 1 step 1), and Algorithm 1
+             step 12 emits a new image AND label, i.e.\ DMC is a training-time data-generation
+             stage inside an end-to-end trained detector.}
+}
+
+@inproceedings{domedetr2025,
+  author       = {Hu, Zhangchi and Wu, Peixi and Chen, Jie and Zhu, Huyue and Wang, Yijun and Peng, Yansong and Li, Hebei and Sun, Xiaoyan},
+  title        = {Dome-{DETR}: {DETR} with Density-Oriented Feature-Query Manipulation for Efficient Tiny Object Detection},
+  booktitle    = {Proceedings of the 33rd ACM International Conference on Multimedia},
+  year         = {2025},
+  eprint       = {2505.05741},
+  archivePrefix= {arXiv},
+  doi          = {10.1145/3746027.3754861},
+  note         = {Accepted by ACM Multimedia 2025. ACM DOI supplied by the author (2026-10-08);
+                  arXiv:2505.05741 (v2, 8 Aug 2025) confirms title and all 8 authors.}
+}
+
+@misc{asahi2026,
+  author       = {Francesco Moretti and Yi Jin and Guiqin Mario},
+  title        = {Adaptive Slicing-Assisted Hyper Inference for Enhanced Small Object Detection in High-Resolution Imagery},
+  year         = {2026},
+  eprint       = {2604.19233},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CV},
+  note         = {arXiv preprint (v1, 2026-04-21); no venue recorded on the abstract page}
+}
+
+@inproceedings{densescout2026,
+  author    = {Zhouzhi Xiong and Zimo Zeng and Yi Chen and Shuqi Xu and Yunfeng Yan and Donglian Qi},
+  title     = {{DenseScout}: Algorithm-System Co-design for Budgeted Tiny Object Selection on Edge Platforms},
+  booktitle = {Proceedings of the 34th ACM International Conference on Multimedia (MM '26)},
+  year      = {2026},
+  doi       = {10.1145/3767308.3836001},
+  note      = {arXiv:2604.25300v2; camera-ready with supplementary material}
+}
+
+@inproceedings{sahi2022,
+  author    = {Fatih Cagatay Akyon and Sinan Onur Altinuc and Alptekin Temizel},
+  title     = {Slicing Aided Hyper Inference and Fine-tuning for Small Object Detection},
+  booktitle = {2022 IEEE International Conference on Image Processing (ICIP)},
+  year      = {2022},
+  doi       = {10.1109/ICIP46576.2022.9897990},
+  note      = {arXiv:2202.06934; software: github.com/obss/sahi}
+}
+
+@misc{roigatedsahi2026,
+  author = {Riyadh and Khan and Gohar and Behzad},
+  title  = {{ROI-Gated SAHI}: Content-Adaptive Slicing-Based Inference for Efficient Object Detection},
+  year   = {2026},
+  eprint = {2608.23923},
+  archivePrefix = {arXiv},
+  note   = {arXiv preprint (2026-08-25); author list per earlier search — RE-CHECK before camera-ready}
+}
+
+@article{hfdfine2026,
+  author  = {Qianhua Hu and Liantao Wang},
+  title   = {{HF-D-FINE}: High-resolution features enhanced {D-FINE} for tiny object detection in {UAV} image},
+  journal = {Image and Vision Computing},
+  year    = {2026},
+  volume  = {165},
+  pages   = {105834},
+  doi     = {10.1016/j.imavis.2025.105834},
+  note    = {Elsevier; DOI-verified via Crossref 2026-10-02}
+}
+
+@article{focusdetect2022,
+  author  = {Onur Can Koyun and Reyhan Kevser Keser and {\.I}brahim Batuhan Akkaya and Beh{\c{c}}et U{\u{g}}ur T{\"o}reyin},
+  title   = {Focus-and-Detect: A small object detection framework for aerial images},
+  journal = {Signal Processing: Image Communication},
+  year    = {2022},
+  volume  = {104},
+  pages   = {116675},
+  doi     = {10.1016/j.image.2022.116675},
+  note    = {Crossref DOI-verified 2026-10-02}
+}
+
+@misc{dynamictiling2023,
+  author       = {Son The Nguyen and Theja Tulabandhula and Duy Nguyen},
+  title        = {Dynamic Tiling: A Model-Agnostic, Adaptive, Scalable, and Inference-Data-Centric Approach for Efficient and Accurate Small Object Detection},
+  year         = {2023},
+  eprint       = {2309.11069},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CV},
+  note         = {arXiv preprint (v1, 2023-09-20); \textbf{no venue} on the abstract page (Comments/Journal-ref empty) --- cite as a preprint}
+}
+
+% ---------------------------------------------------------------- 检测器
+
+@misc{dfine2024,
+  author       = {Yansong Peng and Hebei Li and Peixi Wu and Yueyi Zhang and Xiaoyan Sun and Feng Wu},
+  title        = {{D-FINE}: Redefine Regression Task in {DETR}s as Fine-grained Distribution Refinement},
+  year         = {2024},
+  eprint       = {2410.13842},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CV},
+  note         = {software: github.com/Peterande/D-FINE; venue NOT confirmed from the abstract page}
+}
+
+@misc{rtdetr2023,
+  author       = {Yian Zhao and Wenyu Lv and Shangliang Xu and Jinman Wei and Guanzhong Wang and Qingqing Dang and Yi Liu and Jie Chen},
+  title        = {{DETR}s Beat {YOLO}s on Real-time Object Detection},
+  year         = {2023},
+  eprint       = {2304.08069},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CV},
+  note         = {v3 (2024-04-03); venue NOT confirmed from the abstract page}
+}
+
+@inproceedings{yolov7_2023,
+  author    = {Chien-Yao Wang and Alexey Bochkovskiy and Hong-Yuan Mark Liao},
+  title     = {{YOLOv7}: Trainable Bag-of-Freebies Sets New State-of-the-Art for Real-Time Object Detectors},
+  booktitle = {2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {7464--7475},
+  year      = {2023},
+  doi       = {10.1109/CVPR52729.2023.00721},
+  note      = {Crossref-verified 2026-10-02}
+}
+
+@inproceedings{goldyolo2023,
+  author    = {Chengcheng Wang and Wei He and Ying Nie and Jianyuan Guo and Chuanjian Liu and Yunhe Wang and Kai Han},
+  title     = {{Gold-YOLO}: Efficient Object Detector via Gather-and-Distribute Mechanism},
+  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS 2023)},
+  pages     = {51094--51112},
+  year      = {2023},
+  doi       = {10.52202/075280-2224},
+  note      = {Crossref-verified 2026-10-02}
+}
+
+% ---------------------------------------------------------------- 数据集 / 背景（已核实）
+
+@article{visdrone2021,
+  author  = {Pengfei Zhu and Longyin Wen and Dawei Du and Xiao Bian and Heng Fan and Qinghua Hu and Haibin Ling},
+  title   = {Detection and Tracking Meet Drones Challenge},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  year    = {2022},
+  volume  = {44},
+  number  = {11},
+  pages   = {7380--7399},
+  doi     = {10.1109/TPAMI.2021.3119563},
+  note    = {print: vol.~44, no.~11, 2022-11 (Crossref/DOI authoritative, re-checked 2026-10-02); some venues cite the 2021 early-access year}
+}
+
+@inproceedings{aitod2021,
+  author    = {Jinwang Wang and Wen Yang and Haowen Guo and Ruixiang Zhang and Gui-Song Xia},
+  title     = {Tiny Object Detection in Aerial Images},
+  booktitle = {2020 25th International Conference on Pattern Recognition (ICPR)},
+  pages     = {3791--3798},
+  year      = {2021},
+  doi       = {10.1109/ICPR48806.2021.9413340},
+  note      = {the AI-TOD dataset paper; Crossref DOI-verified 2026-10-02}
+}
+
+@inproceedings{tinyperson2020,
+  author    = {Yu, Xuehui and Gong, Yuqi and Jiang, Nan and Ye, Qixiang and Han, Zhenjun},
+  title     = {Scale Match for Tiny Person Detection},
+  booktitle = {2020 IEEE Winter Conference on Applications of Computer Vision (WACV)},
+  pages     = {1246--1254},
+  year      = {2020},
+  doi       = {10.1109/WACV45572.2020.9093394},
+  eprint    = {1912.10664},
+  archivePrefix = {arXiv},
+  note      = {the TinyPerson v1 dataset/benchmark paper; authors, pages and DOI verified via OpenAlex record W3009396058 on 2026-10-29}
+}
+
+@inproceedings{fpn2017,
+  author    = {Tsung-Yi Lin and Piotr Doll{\'a}r and Ross Girshick and Kaiming He and Bharath Hariharan and Serge Belongie},
+  title     = {Feature Pyramid Networks for Object Detection},
+  booktitle = {2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {936--944},
+  year      = {2017},
+  doi       = {10.1109/CVPR.2017.106},
+  note      = {OpenAlex 2026-10-02; re-confirmed via Crossref DOI 2026-10-02 (IEEE, pp.~936--944)}
+}
+
+@inproceedings{focalloss2017,
+  author    = {Tsung-Yi Lin and Priya Goyal and Ross Girshick and Kaiming He and Piotr Doll{\'a}r},
+  title     = {Focal Loss for Dense Object Detection},
+  booktitle = {2017 IEEE International Conference on Computer Vision (ICCV)},
+  pages     = {2999--3007},
+  year      = {2017},
+  doi       = {10.1109/ICCV.2017.324},
+  note      = {OpenAlex 2026-10-02; re-confirmed via Crossref DOI 2026-10-02 (IEEE, pp.~2999--3007); a journal extension exists (IEEE TPAMI 42(2):318--327)}
+}
+
+@inproceedings{coco2014,
+  author    = {Tsung-Yi Lin and Michael Maire and Serge Belongie and James Hays and Pietro Perona and Deva Ramanan and Piotr Doll{\'a}r and C. Lawrence Zitnick},
+  title     = {{Microsoft COCO}: Common Objects in Context},
+  booktitle = {Computer Vision -- ECCV 2014},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {740--755},
+  year      = {2014},
+  doi       = {10.1007/978-3-319-10602-1_48},
+  note      = {Crossref-verified 2026-10-02; the AP metric of \texttt{pycocotools} used throughout this paper implements this benchmark}
+}
+
+@article{surveylssod2023,
+  author  = {Gong Cheng and Xiang Yuan and Xiwen Yao and Kebing Yan and Qinghua Zeng and Xingxing Xie and Junwei Han},
+  title   = {Towards Large-Scale Small Object Detection: Survey and Benchmarks},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  year    = {2023},
+  doi     = {10.1109/TPAMI.2023.3290594},
+  note    = {Crossref record shows early-access pagination 1--20; final vol./pages to confirm before camera-ready}
+}
+
+% ---------------------------------------------------------------- 损失函数 / 增强（背景）
+
+@inproceedings{copypaste2021,
+  author    = {Golnaz Ghiasi and Yin Cui and Aravind Srinivas and Rui Qian and Tsung-Yi Lin and Ekin D. Cubuk and Quoc V. Le and Barret Zoph},
+  title     = {Simple Copy-Paste is a Strong Data Augmentation Method for Instance Segmentation},
+  booktitle = {2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {2917--2927},
+  year      = {2021},
+  doi       = {10.1109/CVPR46437.2021.00294},
+  note      = {Crossref-verified 2026-10-02}
+}
+
+@inproceedings{gflv2_2021,
+  author    = {Xiang Li and Wenhai Wang and Xiaolin Hu and Jun Li and Jinhui Tang and Jian Yang},
+  title     = {Generalized Focal Loss V2: Learning Reliable Localization Quality Estimation for Dense Object Detection},
+  booktitle = {2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {11627--11636},
+  year      = {2021},
+  doi       = {10.1109/CVPR46437.2021.01146},
+  note      = {OpenAlex-verified 2026-10-02}
+}
+
+@misc{gfl2020,
+  author       = {Xiang Li and Wenhai Wang and Lijun Wu and Shilong Chen and Xiaolin Hu and Jun Li and Jinhui Tang and Jian Yang},
+  title        = {Generalized Focal Loss: Learning Qualified and Distributed Bounding Boxes for Dense Object Detection},
+  year         = {2020},
+  eprint       = {2006.04388},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CV},
+  note         = {OpenAlex has only the preprint record; an official NeurIPS-2020 version is widely cited but was NOT machine-verified --- confirm in a browser before submission}
+}
+
+@misc{nwd2021,
+  author       = {Jinwang Wang and Chang Xu and Wen Yang and Lei Yu},
+  title        = {A Normalized {Gaussian} {Wasserstein} Distance for Tiny Object Detection},
+  year         = {2021},
+  eprint       = {2110.13389},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CV},
+  note         = {OpenAlex has only the preprint record; an official NeurIPS-2021 version is widely cited but was NOT machine-verified --- confirm in a browser before submission}
+}
+
+% ---------------------------------------------------------------- 软件条目（无 DOI，按软件引用惯例）
+
+@misc{ultralytics,
+  author = {{Ultralytics}},
+  title  = {{Ultralytics YOLO}},
+  year   = {2023},
+  url    = {https://github.com/ultralytics/ultralytics},
+  note   = {software; YOLO11n / YOLO26n and RT-DETR-L are run through this implementation}
+}
+
+@misc{pycocotools,
+  title        = {{pycocotools} --- {COCO} {API}},
+  howpublished = {\url{https://github.com/cocodataset/cocoapi}},
+  note         = {the COCO-style evaluation protocol used throughout this paper}
+}
+
+% =============================================================================
+% 待核实清单（**不要**凭记忆写入下列条目；用 arXiv abs 页 / Crossref 逐条核对后再补）
+% 注：FPN / Focal Loss / VisDrone / AI-TOD / HF-D-FINE / COCO / Copy-Paste / YOLOv7 / Gold-YOLO /
+%     Focus-and-Detect / 小目标综述（TPAMI 2023）已全部由 **OpenAlex + Crossref** 补齐（含 DOI 与页码）。
+%     ✅ 软件条目 Ultralytics YOLO / pycocotools 已补。
+%     ⚠️ **仍无法核实、暂不写入**：
+%       - **Dynamic Tiling** —— ✅ 已核实 = arXiv:2309.11069（Son The Nguyen et al., 2023-09-20），**预印本、无正式出处** ⇒ 已按 @misc 写入。
+%       - **ITAT（"Inference-Time Adaptive Tiling"）** —— 🔴 **查无实据**：arXiv 对精确短语 **0 命中**（2026-10-02），全网只在**中文博客**里出现该缩写
+%         ⇒ **不是可引论文**。**处置：不引**；若 Related Work 要提"免穷举滑窗"这一点，改引 SAHI / ROI-Gated SAHI。
+%       - **NWD**（arXiv:2110.13389）/ **GFL**（arXiv:2006.04388）：Crossref **无同行评审记录**
+%         ⇒ 现按 arXiv 条目引用（NWD 常被引作 NeurIPS-2021，但未机核）。
+%     可行路线：任一已知 DOI 直接 `https://api.crossref.org/works/<doi>`（实测不限流）。
+% =============================================================================
+% [x] VisDrone 数据集 —— ✅ TPAMI 44(11):7380--7399, 2022（DOI 已核）
+% [x] AI-TOD —— ✅ ICPR 2020, 3791--3798（Crossref 已核）
+% [x] Ultralytics YOLO（软件条目）+ pycocotools —— ✅ 已补
+% [x] FPN / Focal Loss / Copy-Paste / Gold-YOLO / YOLOv7 / 小目标综述（TPAMI 2023）—— ✅ 已补
+% [x] HF-D-FINE（Image \& Vision Computing 165:105834）—— ✅ 已核
+% [x] Focus-and-Detect（Signal Processing: Image Communication 104:116675）—— ✅ 已核
+% [ ] GFL / NWD 正式会议版 —— Crossref 无记录，暂用 arXiv
+% [ ] Dynamic Tiling / ITAT —— **查不到明确出处，待人工确认（确认不了则不引）**
+% [ ] YOLOv8 —— 无正式论文；如需引用，用 Ultralytics 软件条目
+%
+% 核实流程（已验证可行）：抓 https://arxiv.org/abs/<id> 读取 title / authors / versions，并优先读
+% "Comments" 与 "Journal-ref" 字段（ASAHI、DenseScout、SAHI 三篇的录用信息都是从这两个字段拿到的）。
+% DBLP 目前被反爬（Anubis）拦截，不要依赖。
+
+% ===== 次模覆盖理论（2026-10-11 补入：正文新增 §Method 的理论小节需要）=====
+% 出处取自 Foundations_为何是分辨率而非容量_2026-10-02.md §3.4 的既有 bib 片段，
+% 两条均为 (1−1/e) 贪心界与次模最大化的标准文献。
+@article{nemhauser1978,
+  title={An Analysis of Approximations for Maximizing Submodular Set Functions},
+  author={Nemhauser, G. L. and Wolsey, L. A. and Fisher, M. L.},
+  journal={Mathematical Programming}, volume={14}, pages={265--294}, year={1978},
+  note={标准出处：基数约束下贪心达到 (1-1/e) 近似。}
+}
+@incollection{krause2012submodular,
+  title={Submodular Function Maximization},
+  author={Krause, Andreas and Golovin, Daniel},
+  booktitle={Tractability: Practical Approaches to Hard Problems}, year={2012},
+  note={次模最大化的可读性教程，用于引用 (1-1/e) 机制。}
+}
+
+@misc{vicro_pdet2026,
+  title        = {{ViCrop-Det}: Spatial Attention Entropy Guided Cropping for Training-Free Small-Object Detection},
+  author       = {Wang, Hui and Li, Hongze and Chen, Wei and Zhang, Xiaojin},
+  year         = {2026},
+  eprint       = {2604.26806},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CV},
+  note         = {arXiv preprint}
+}
+
+% ---------------------------------------------------------------------------
+% ADDED 2026-11-06 (external literature audit, Undermind round).
+%   * YOLC -- title/venue/year from the audit (IEEE T-ITS, 2024).  Author list
+%     NOT yet verified against the paper: first-author surname per audit label,
+%     'and others' until ONE manual lookup before submission.
+@article{liu2024yolc,
+  author  = {Liu, Chenguang and Gao, Guangshuai and Huang, Ziyue and Hu, Zhenghui and Liu, Qingjie and Wang, Yunhong},
+  title   = {{YOLC}: You Only Look Clusters for Tiny Object Detection in Aerial Images},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  year    = {2024},
+  volume  = {25},
+  number  = {10},
+  pages   = {13863--13875},
+  doi     = {10.1109/TITS.2024.3386928},
+  note    = {Fully verified 2026-11-06 against the IEEE Xplore Cite This record
+             (vol. 25, no. 10); author spellings follow Xplore (no hyphens).}
+}
+% ---------------------------------------------------------------------------
+% ADDED 2026-11-06 (external literature audit, Undermind round).
+%   * DRA (Sensors 2026) -- located as a jointly-trained differentiable
+%     crop/resolution allocator; added to the II-C density-guided lineage.
+%     Author names/order VERIFIED 2026-11-06 against the MDPI Cite panel
+%     (doi.org/10.3390/s26196157): all 8 authors and order match exactly.
+@article{khu2026diffres,
+  author  = {Khujamatov, Ergashevich Halimjon and Khasanov, Doston and Yusupov, Sarvarbek Sodikovich and Mallaev, Oybek Usmankulovich and Muksimova, Shakhnoza and Mamatov, Alisher and Cho, Jinsoo and Craciunescu, Razvan},
+  title   = {Differentiable Resolution Allocation for Tiny Object Detection in {UAV} Imagery},
+  journal = {Sensors},
+  year    = {2026},
+  volume  = {26},
+  number  = {19},
+  pages   = {6157},
+  doi     = {10.3390/s26196157},
+  note    = {Audit 2026-11-06: DOI resolved; pages is the MDPI article number.}
+}
+
+% ---------------------------------------------------------------------------
+% ADDED 2026-11-07 (external decision-impact review, two independent rounds).
+%   * Xie26 -- verified via Scilit and the publisher OJS page:
+%     DOI 10.71411/dsai.2026.v1i1.1769, DSAI vol.1 no.1, 2026.
+%     Page range not confirmed (new journal, issue 1).
+@article{xie2026pcb,
+  author  = {Xie, Yuning and Xie, Feng and Li, Chao and Deng, Zexi},
+  title   = {Selective Re-Inference for {PCB} Defect Detection via Image-Specific Template-Difference Density},
+  journal = {Data Science and Artificial Intelligence},
+  year    = {2026},
+  volume  = {1},
+  number  = {1},
+  doi     = {10.71411/dsai.2026.v1i1.1769}
+}
+% Entries missing from 03_参考文献库_refs_verified.bib (37 entries).
+% Merge these four into the main .bib before compiling; keys are what the drafts cite.
+
+@article{grain2026,
+  title   = {{GRAIN}: Shared-Budget Complementary Re-observation for Object Detection},
+  author  = {Anonymous},
+  journal = {arXiv preprint arXiv:2611.30770},
+  year    = {2026},
+  note    = {Preprint, 2026-11-23; appendices A--J}
+}
+
+@article{zoomdet2026,
+  title   = {Adaptive Image Zoom-in with Bounding Box Transformation for Tiny Object Detection},
+  author  = {Anonymous},
+  journal = {ISPRS Journal of Photogrammetry and Remote Sensing},
+  volume  = {233},
+  pages   = {452--466},
+  year    = {2026},
+  note    = {arXiv:2602.07512}
+}
+
+@article{scahi2026,
+  title   = {When Does Sliced Inference Pay Off? A Pre-registered Study of Slicing for Aerial Detection},
+  author  = {Anonymous},
+  journal = {arXiv preprint arXiv:2611.12657},
+  year    = {2026},
+  note    = {Fraunhofer IOSB, 2026-11}
+}
+
+@article{mru2026,
+  title   = {{MRU-YOLO}: Marginal-Utility-Guided Selective Local Re-Observation for Aerial Object Detection},
+  author  = {Anonymous},
+  journal = {Remote Sensing},
+  volume  = {18},
+  number  = {16},
+  pages   = {2680},
+  year    = {2026}
+}

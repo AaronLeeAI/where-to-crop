@@ -1,0 +1,326 @@
+% =====================================================================
+% Section 5 draft — Results
+% All numbers from run_20261203; every table is reproducible from the
+% released per-image predictions and the frozen config (sha256 in appendix).
+% =====================================================================
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Datasets, detectors and what is held fixed}
+\label{sec:setup}
+
+Table~\ref{tab:setup} lists the five training runs behind all numbers below. Three detectors
+of different design are trained on VisDrone~\cite{visdrone2021}: a CNN detector (YOLO11n), a
+DETR-family detector (D-FINE-N~\cite{dfine2024}) and a second DETR variant
+(RT-DETR-L~\cite{rtdetr2023}). Two further runs provide the out-of-domain checks: DOTA-v1
+(large-format aerial tiles) and TinyPerson~\cite{tinyperson2020} (long-range persons, native
+$640$ tiles). All detectors are trained well below the schedules used in the original
+benchmarks (15--40 epochs), so \emph{absolute} AP values are not comparable with published
+numbers; only within-table ratios are.
+
+\begin{table*}[t]
+\centering
+\caption{Training runs behind every number in this paper. Each row is one frozen checkpoint;
+all arms in that row share it, and no checkpoint or threshold is selected on the evaluation
+split. Epochs are far below the schedules of the source benchmarks, so absolute AP is not
+comparable with published tables.}
+\label{tab:setup}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Dataset (evaluation split) & Detector & Epochs & imgsz & AP$_{50:95}$ & sub-8\,px boxes \\
+\midrule
+VisDrone-val, 548 img / 38\,759 box & YOLO11n   & 20 & 640  & 0.165 & 2\,342 \\
+                                    & D-FINE-N  & 40 & 640  & 0.178 & 2\,342 \\
+                                    & RT-DETR-L & 20 & 640  & 0.275 & 2\,342 \\
+TinyPerson, 1\,200 of 3\,774 img / 11\,953 box & YOLO11n & 15 & 640 & 0.204 & 2\,262 \\
+DOTA-v1 val, 458 tile / 28\,853 box & YOLO11n   & 12 & 1024 & 0.213 & 285 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{RQ1: how much is placement worth?}
+\label{sec:rq1}
+
+Table~\ref{tab:ladder} reports the placement ladder at $k=2$, $m=3$. Three regularities hold
+across all five settings.
+
+\emph{First, placement dominates random placement, which in turn dominates tiling.} On VisDrone
+with D-FINE-N the sub-8-px AP is $0.0068$ for uniform, $0.0177$ for the five-seed random
+control and $0.0558$ for density routing: the routing arm attains $8.25\times$ the uniform
+value and $3.2\times$ the random one at exactly the same forward count. The ordering
+uniform $<$ random $<$ placement repeats on every detector and every domain we ran.
+
+\emph{Second, the size of the effect is a property of the configuration, not of the rule.}
+The same density rule is worth $8.25\times$ on D-FINE-N, $5.9\times$ on YOLO11n and $1.6\times$
+on RT-DETR-L. Nothing about the rule changed between those columns.
+
+\emph{Third, the gain is confined to the small-object axis.} On D-FINE-N the overall AP moves
+from $0.182$ to $0.208$, i.e.\ by $2.6$ points, while the sub-8-px bucket moves by a factor of
+eight. A reader who only looks at overall AP would conclude that placement hardly matters; it
+is the bucket decomposition that carries the signal.
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig1_curve.pdf}
+\caption{Placement ratio against base visibility. Horizontal axis: sub-8\,px AP of uniform
+tiling, i.e.\ how well the base pass already resolves the bucket; vertical axis: density/uniform
+ratio at equal budget. Both axes logarithmic; the dashed line is a least-squares fit with slope
+$-0.89$. The hollow marker is the DOTA $8$--$16$\,px bucket, where the ordering reverses.}
+\label{fig:curve}
+\end{figure}
+
+
+The three VisDrone columns are worth reading individually, because they show the same rule at
+three operating points. On D-FINE-N the base pass finds almost nothing in the bucket
+($0.0068$ for tiling), so two well-placed windows are the difference between a detector that
+reports nothing and one that reports something: the placement arm reaches $0.0558$, and its
+advantage over the random control is $3.2\times$. On YOLO11n the base pass is slightly better
+($0.0045$), the density arm reaches $0.0267$, and the random control now sits at $0.0107$ --- the
+control is no longer negligible, which is why it is reported with five seeds rather than one. On
+RT-DETR-L the base pass already resolves part of the bucket ($0.0401$), the density arm reaches
+$0.0643$, and the random control is statistically indistinguishable from tiling
+($0.0403$ vs $0.0401$): when the base pass is competent, dropping a window at random costs
+nothing, which is a useful negative control in its own right.
+
+
+Because the bucket is the object of the claim, we also report the same comparison bucket by
+bucket (Table~\ref{tab:buckets}). The ordering of the effect follows object size monotonically:
+on D-FINE-N the ratio is $8.2\times$ below $8$\,px, $1.9\times$ at $8$--$16$, $1.2\times$ at
+$16$--$32$ and indistinguishable from one above $32$\,px. The same monotone decay appears on
+YOLO11n ($9.0$, $3.2$, $1.6$, $1.05$) and, compressed, on RT-DETR-L ($1.6$, $1.4$, $1.1$, $1.0$).
+This is the second reason to distrust an overall-AP summary: the aggregate is dominated by the
+buckets where placement does nothing.
+
+
+\begin{table*}[t]
+\centering
+\caption{Placement ratio by original-image extent bucket (density routing over uniform tiling,
+$k=2$, $m=3$). Absolute AP in parentheses.}
+\label{tab:buckets}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Detector & $<$8 & 8--16 & 16--32 & 32--64 & $>$64 \\
+\midrule
+D-FINE-N   & 8.21 (0.056) & 1.92 (0.101) & 1.23 (0.166) & 1.02 (0.271) & 1.03 (0.441) \\
+YOLO11n    & 9.00 (0.041) & 3.19 (0.100) & 1.55 (0.139) & 1.05 (0.224) & 1.02 (0.415) \\
+RT-DETR-L  & 1.60 (0.064) & 1.40 (0.135) & 1.10 (0.223) & 1.01 (0.346) & 1.00 (0.466) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Placement ladder at equal budget ($k=2$, $m=3$, $1+k=3$ forwards per image).
+Sub-8-px AP$_{50:95}$ (overall AP in parentheses); random is the mean of five seeds.}
+\label{tab:ladder}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Setting & uniform & random & density & utility & x-image & ratio (density/uniform) \\
+\midrule
+VisDrone / D-FINE-N (40 ep)   & 0.0068 (0.182) & 0.0177 (0.188) & \textbf{0.0558 (0.208)} & 0.0408 (0.208) & 0.0558 (0.208) & 8.25$\times$ \\
+VisDrone / YOLO11n (20 ep)    & 0.0045 (0.125) & 0.0107 (0.129) & \textbf{0.0267 (0.153)} & 0.0223 (0.151) & 0.0261 (0.149) & 5.9$\times$ \\
+VisDrone / RT-DETR-L (20 ep)  & 0.0401 (0.247) & 0.0403 (0.249) & \textbf{0.0643 (0.263)} & 0.0643 (0.263) & 0.0643 (0.263) & 1.6$\times$ \\
+TinyPerson / YOLO11n (15 ep)  & 0.0570 (0.193) & 0.0628 (0.193) & \textbf{0.0789 (0.199)} & 0.0775 (0.198) & 0.0792 (0.199) & 1.38$\times$ \\
+DOTA-v1 / YOLO11n (12 ep), 8--16\,px & \textbf{0.0148} (0.193) & 0.0102 (0.194) & 0.0128 (0.196) & 0.0137 (0.197) & 0.0129 (0.196) & 0.86$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{RQ2: why does the effect decay?}
+\label{sec:rq2}
+
+The ladder confounds two things: how good the detector is and how well it resolves the
+sub-8-px bucket. To separate them we hold the checkpoint fixed (YOLO11n trained at $1280$),
+vary only the inference resolution, and rerun the uniform and density arms
+(Table~\ref{tab:sweep}, Fig.~\ref{fig:curve}).
+
+At $640$ the uniform arm is nearly blind ($0.0045$) and placement is worth $9.0\times$. At
+$960$ the uniform arm has already recovered to $0.0130$ and the ratio falls to $2.6\times$. At
+$1280$ uniform reaches $0.0232$ and the ratio is $1.75\times$. Across the sweep the uniform arm
+improves by $5.1\times$ while the density arm moves only between $0.034$ and $0.041$: \emph{the
+placement arm is nearly flat, and the ratio collapses because the baseline catches up, not
+because placement stops working.}
+
+This is the mechanism we claim: a crop at magnification $m$ does not create new information,
+it makes the objects large enough for the detector to use. If the base pass already resolves
+them, the same windows buy almost nothing. It also explains why the effect is
+detector-dependent in the ladder: D-FINE-N is the weakest of the three on this bucket and
+therefore has the most to gain.
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_sweep.pdf}
+\caption{Resolution sweep with a single checkpoint (YOLO11n trained at $1280$). Left: absolute
+sub-8\,px AP of the two arms. Right: their ratio. Tiling rises by $5.1\times$ across the sweep
+while placement stays between $0.034$ and $0.041$, so the ratio falls from $9.0\times$ to
+$1.75\times$ without any change to the rule.}
+\label{fig:sweep}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Same checkpoint (YOLO11n, trained at 1280), only the inference resolution varies.
+Sub-8-px AP$_{50:95}$ and the density/uniform ratio.}
+\label{tab:sweep}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Inference imgsz & uniform & density & ratio \\
+\midrule
+640  & 0.0045 & 0.0405 & 9.0$\times$ \\
+960  & 0.0130 & 0.0340 & 2.6$\times$ \\
+1280 & 0.0232 & 0.0406 & 1.75$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ3: what bounds the effect?}
+\label{sec:ceiling}
+
+If the mechanism above is right, the ceiling of \emph{any} placement rule is the detector's
+ability to see the objects once they are magnified, not the coverage of the windows. We test
+this directly with an oracle: keep the real detector for the base pass, keep the real windows,
+but replace the crop detections with ground truth (Fig.~\ref{fig:ceiling}).
+
+With the real crop detector the sub-8-px AP is $0.0267$; with perfect crop detections and the
+same windows it is $0.8856$. Window coverage therefore cannot be the limiting factor --- if the
+windows were missing the objects, no amount of detection quality inside them would help. The
+gap between the two bars is exactly the part of the pipeline that the placement literature
+implicitly assumes away, and it is why we report the ratio and the ceiling together: the ratio
+says how much placement buys at this detector, the ceiling says how much is available in
+principle.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig3_ceiling.pdf}
+\caption{Ceiling decomposition on VisDrone-val / YOLO11n at $640$: real base pass with real
+crop detections ($0.0267$) versus real base pass with ground-truth crop detections under the
+\emph{same} windows ($0.8856$). The gap is detector acuity inside the crop, not window
+coverage.}
+\label{fig:ceiling}
+\end{figure}
+
+\subsection{RQ4: does it transfer across domains?}
+\label{sec:rq4}
+
+TinyPerson (native $640$ tiles, $18\%$ of boxes below $8$\,px) reproduces the ordering with a
+much smaller effect: $0.0570\to0.0789$, i.e.\ $1.38\times$, with a paired bootstrap interval of
+$[0.0141,0.0312]$ that excludes zero. The reduction is consistent with
+Section~\ref{sec:rq2}: these tiles are not downsampled, so the base pass already resolves most
+persons and there is little left for a crop to recover.
+
+The DOTA column of Table~\ref{tab:ladder} is the boundary case and we report it as a
+counter-example rather than a confirmation: on $1024$\,px large-format tiles the $8$--$16$\,px
+bucket is \emph{better} with uniform tiling ($0.0148$) than with density routing ($0.0128$), and
+the $16$--$32$\,px bucket is flat within noise. On this domain the budget is better spent on
+window geometry than on window placement, which is the same conclusion the original study
+reached for large-format scenes.
+
+
+\subsection{RQ6: does training at the right scale move the ceiling?}
+\label{sec:rq6}
+
+The mechanism in Section~\ref{sec:rq2} predicts a specific interaction: a detector trained on
+crops where sub-8-px objects appear at $8$\,px should detect them well \emph{inside a crop} and
+remain blind on the same objects in the full frame, because the base pass still downsamples them
+to $2.7$\,px. We test this by tiling the VisDrone training frames into $15\,060$ native $640$\,px
+crops (overlap $0.2$, $314\,237$ boxes) and fine-tuning YOLO11n for twelve epochs on the tiles.
+
+The prediction holds, and the effect is large. Uniform tiling is unchanged ($0.0041$ against
+$0.0045$), because the base pass still presents the same downsampled objects; the placement arm
+rises from $0.0267$ to $0.0592$; the ratio therefore grows from $5.9\times$ to $14.4\times$. In
+other words, scale-aware training does not raise the base pass --- it raises the \emph{crop}
+pass, and widens the gap that placement exploits. The random control also rises ($0.0107$ to
+$0.0172$), which shows the gain is not specific to the selector: it is the detector finally having
+something to see inside the window. Overall AP moves from $0.153$ to $0.199$ for the placement arm.
+
+This closes the loop between Sections~\ref{sec:rq2} and \ref{sec:ceiling}: the ceiling is not a
+fixed property of the architecture, it is a property of the (detector, scale) pair, and the only
+arm that can exploit a favourable pair is the one that decides where to crop.
+
+\subsection{RQ5 (negative): cross-image budget reallocation}
+\label{sec:rq5}
+
+The candidate arm keeps the batch total $\sum_i k_i=kN$ and reallocates windows to images with
+the largest predicted deficit, with a floor that protects images holding large objects. Its
+premise is that some images have nothing small to find, so their window is better spent
+elsewhere. Table~\ref{tab:xalloc} tests that premise.
+
+On VisDrone the premise barely holds: $278$ of $548$ images contain no sub-8-px annotation, but
+almost all of them still contain detections, and the deficit signal computed from the base pass
+identifies far fewer donors than the annotation count suggests. The candidate consequently ties
+the density rule on D-FINE-N ($\Delta=+0.0000$, $[-0.0000,+0.0001]$) and on RT-DETR-L
+($\Delta=-0.0003$, $[-0.0141,+0.0130]$); on RT-DETR it degenerates to $k=2$ for every image, so
+its predictions are literally identical to the baseline. On TinyPerson it is nominally ahead
+($+0.0004$) but the interval spans zero.
+
+We report this as a falsified hypothesis with its condition of validity: cross-image
+reallocation can only pay when the donor images are genuinely uninformative at the target
+scale, which is not the case in dense aerial validation sets. The engineering corollary is that
+a placement rule should be evaluated per image \emph{and} against a batch-level control before
+a cross-image allocation layer is added.
+
+\begin{table}[t]
+\centering
+\caption{Cross-image allocation versus the strongest per-image baseline. Paired bootstrap over
+images; positive means the candidate is better.}
+\label{tab:xalloc}
+\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Setting & baseline & $\Delta$ & $95\%$ CI \\
+\midrule
+D-FINE-N (1000 rep)   & density & $+0.0000$ & $[-0.0000,\,+0.0001]$ \\
+RT-DETR-L (1000 rep)  & utility & $-0.0003$ & $[-0.0141,\,+0.0130]$ \\
+TinyPerson (200 rep)  & density & $+0.0004$ & $[-0.0011,\,+0.0022]$ \\
+YOLO11n @1280 (point) & density & $+0.0000$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cost}
+\label{sec:costres}
+
+All arms in a row use $3.00$ forwards per image by construction (measured, not assumed).
+Table~\ref{tab:cost} reports the per-arm cost ledger for the D-FINE-N cell, the one with the
+largest placement effect. Params and GFLOPs are properties of the detector and are therefore
+shared; what differs is planning overhead, which is $0.88$\,ms for a per-image rule and $3.6$\,ms
+for the batch-level candidate, i.e.\ about $3\%$ of a forward pass. The wall-clock columns are
+included to make the overhead auditable, not to compare arms: the same algorithm measured
+in-memory and through files differs by $2.2\times$ on this device, which is why the paper's cost
+axis is forwards.
+
+\begin{table}[t]
+\centering
+\caption{Cost ledger, D-FINE-N on VisDrone-val (RTX-class GPU, $640$\,px, batch $1$). One row per
+arm; random is the mean of five seeds. Latency is end-to-end per image.}
+\label{tab:cost}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Arm & fwd/img & plan (ms) & p50 (ms) & worst (ms) \\
+\midrule
+uniform           & 3.00 & 0.890 & 111.8 & 443.6 \\
+random (5 seeds)  & 3.00 & 0.901 & 114.3 & 463.4 \\
+density routing   & 3.00 & 0.878 & 112.2 & 599.0 \\
+utility scoring   & 3.00 & 0.881 & 112.0 & 170.8 \\
+x-image (candidate) & 3.00 & 3.628 & 112.1 & 598.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+ At the
+detector level D-FINE-N has $3.73$\,M parameters and $7.12$\,GFLOPs at $640$\,px; the routing
+step itself costs $0.9$\,ms per image at $g=3$ (cross-image allocation: $4.7$\,ms, because it
+must score the whole batch before placing a window). End-to-end wall clock for the two-window
+pipeline is reported per arm in the released ledger, including p50, p95, planning overhead and
+the slowest image, so that the placement overhead is visible rather than amortised away.

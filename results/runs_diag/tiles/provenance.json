@@ -1,0 +1,62 @@
+{
+  "cross_image_alloc/r1": {
+    "conf": 0.001,
+    "detector_class": "UltralyticsDetector",
+    "device": "2",
+    "forwards_per_image": 3.0,
+    "g": 3,
+    "imgsz": 640,
+    "k": 2,
+    "m": 3.0,
+    "preds": 224032,
+    "preds_file": "preds.json",
+    "seed": 1,
+    "weights": "/data1/ljw/runs/detect/runs/vd11n_tiles/weights/best.pt",
+    "weights_sha256": "b7c9533221512ddc49702fbd449c52989eedd5a9898dcc03f1811e9e72360f98"
+  },
+  "current_rule/r1": {
+    "conf": 0.001,
+    "detector_class": "UltralyticsDetector",
+    "device": "2",
+    "forwards_per_image": 3.0,
+    "g": 3,
+    "imgsz": 640,
+    "k": 2,
+    "m": 3.0,
+    "preds": 223969,
+    "preds_file": "preds.json",
+    "seed": 1,
+    "weights": "/data1/ljw/runs/detect/runs/vd11n_tiles/weights/best.pt",
+    "weights_sha256": "b7c9533221512ddc49702fbd449c52989eedd5a9898dcc03f1811e9e72360f98"
+  },
+  "random/r1": {
+    "conf": 0.001,
+    "detector_class": "UltralyticsDetector",
+    "device": "2",
+    "forwards_per_image": 3.0,
+    "g": 3,
+    "imgsz": 640,
+    "k": 2,
+    "m": 3.0,
+    "preds": 188818,
+    "preds_file": "preds_r1.json",
+    "seed": 1,
+    "weights": "/data1/ljw/runs/detect/runs/vd11n_tiles/weights/best.pt",
+    "weights_sha256": "b7c9533221512ddc49702fbd449c52989eedd5a9898dcc03f1811e9e72360f98"
+  },
+  "uniform/r1": {
+    "conf": 0.001,
+    "detector_class": "UltralyticsDetector",
+    "device": "2",
+    "forwards_per_image": 3.0,
+    "g": 3,
+    "imgsz": 640,
+    "k": 2,
+    "m": 3.0,
+    "preds": 184463,
+    "preds_file": "preds.json",
+    "seed": 1,
+    "weights": "/data1/ljw/runs/detect/runs/vd11n_tiles/weights/best.pt",
+    "weights_sha256": "b7c9533221512ddc49702fbd449c52989eedd5a9898dcc03f1811e9e72360f98"
+  }
+}

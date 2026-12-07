@@ -1,0 +1,93 @@
+% =====================================================================
+% Section 6 draft — Discussion
+% =====================================================================
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What a practitioner should do with the curve}
+\label{sec:disc-thumb}
+
+The curve of Fig.~\ref{fig:curve} is monotone enough to be used as a rule of thumb. Measure the
+sub-8-px AP of the unmodified detector on a small validation slice first; that single number
+places the operating point on the horizontal axis. Below roughly $0.01$ the base pass is nearly
+blind and placement is worth $5$--$9\times$; between $0.01$ and $0.03$ it is worth $1.7$--$2.6\times$;
+above $0.03$ the advantage is within a factor of two of tiling and the engineering cost of a
+selector is hard to justify. The rule is crude, and it is meant to be: its purpose is to tell a
+practitioner whether to spend effort on placement at all before reading any placement paper.
+
+The DOTA point is the exception that the rule must carry explicitly. On large-format tiles with
+$1024$\,px inputs the $8$--$16$\,px bucket is better served by plain tiling, which means the
+decision is not only about acuity but about which bucket the application cares about. A pipeline
+optimised for sub-8-px vehicles on $1024$\,px tiles is optimising a bucket that contains almost
+nothing (285 of 28\,853 annotations in our split).
+
+\subsection{Why the ceiling should change how crop papers report}
+\label{sec:disc-ceiling}
+
+The oracle result ($0.0267$ real versus $0.8856$ with ground-truth crop detections) has a simple
+consequence that is rarely stated: the accuracy of any crop-based pipeline is bounded by what the
+detector can see \emph{inside the crop}, not by how cleverly the crops are chosen. In our runs the
+windows cover the objects almost perfectly --- the oracle uses the same windows --- and yet the real
+pipeline captures a small fraction of that headroom.
+
+This explains a pattern in the literature that otherwise looks like disagreement: reported gains
+for slicing and placement range from about $1.3\times$ to $8\times$ on small objects. Those numbers
+are not in conflict, they are samples from different points on the same curve, taken with detectors
+of different maturity on buckets of different difficulty. It also predicts where the largest
+remaining gains are: not in a better selector, but in making the detector resolve the bucket ---
+either by scale-aware training, by higher effective resolution, or by in-network changes that raise
+acuity at fixed input size.
+
+\subsection{What would falsify our conclusion}
+\label{sec:disc-falsify}
+
+Three observations would overturn the calibration. First, a placement rule that beats density
+routing by a wide margin on a \emph{strong} detector would show that the curve is a property of
+this family of rules rather than of the operating point; our utility stand-in does not do that, but
+it is a stand-in. Second, a scale-aware detector trained on magnified crops could move the ceiling
+far enough that placement becomes worth much more at every point; that is a testable prediction of
+our mechanism and the natural next experiment. Third, a domain in which the sub-8-px bucket is both
+large and poorly served by the base pass would probe the left end of the curve on a second sensor;
+TinyPerson is not that domain because its tiles are already at native resolution.
+
+
+\subsection{A reporting checklist for placement studies}
+\label{sec:disc-checklist}
+
+If the calibration is right, six items determine whether a reported placement gain is
+interpretable. We state them as a checklist because the cost of each is low and the cost of
+omitting any of them is a number that cannot be compared with anything.
+
+\begin{enumerate}
+\item \textbf{Report the base pass.} The sub-8-px AP of the unmodified detector is the horizontal
+axis of the curve; without it a gain has no position. Our data show a factor of ten in base
+visibility across three detectors on one dataset.
+\item \textbf{Report a matched random control, with its dispersion.} On a strong detector random
+placement is indistinguishable from tiling (we measured $0.0403$ against $0.0401$), so a rule that
+"beats random" has demonstrated almost nothing there; on a weak detector the same control is
+$3.2\times$ below placement. The control's value depends on where the operating point sits.
+\item \textbf{Decompose by bucket.} The gain is monotone in object size ($8.2\times$, $1.9\times$,
+$1.2\times$, $1.0\times$ in our four buckets). A single overall AP hides this and invites the wrong
+generalisation.
+\item \textbf{Hold the merge fixed, or report it separately.} The merge step alone can move AP by
+several points; varying both at once makes the attribution impossible.
+\item \textbf{State the detector's training scale.} Our scale-aware experiment moves the ratio from
+$5.9\times$ to $14.4\times$ without touching the selector, purely by training the detector where the
+crops will put the objects. A gain reported without this context is ambiguous.
+\item \textbf{Give a ceiling.} A ground-truth-in-the-crop arm costs one extra evaluation and
+separates "the windows are wrong" from "the detector cannot see", which are different problems with
+different fixes.
+\end{enumerate}
+
+\subsection{Threats to validity}
+\label{sec:disc-threats}
+
+The absolute numbers are not comparable with published tables: detectors are trained for 15--40
+epochs against 50--220 in the source benchmarks, and one domain uses a 1200-image subset of a
+mirrored release. The bucket is defined on original-image extent, which is the right quantity for
+deployment but differs from the nominal input-space size used by some papers. The DOTA cell
+converts oriented boxes to axis-aligned hulls, inflating rotated targets and therefore
+\emph{understating} the placement effect there, if anything. Finally, the five arms share one merge
+rule; SCAHI shows that the merge step alone can be worth several points, so the ladder should be
+read as conditional on that rule rather than as an upper bound over merge choices.

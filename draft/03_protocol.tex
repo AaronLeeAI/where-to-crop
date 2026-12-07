@@ -1,0 +1,102 @@
+% =====================================================================
+% Section 3 draft — Measurement Protocol
+% Target: IEEE JSTARS, IEEEtran journal class
+% Numbers are from run_20261203 (VisDrone / DOTA / TinyPerson), 2026-12-07.
+% Verify before submission: nothing here is a placeholder except \cite keys.
+% =====================================================================
+
+\section{Measurement Protocol}
+\label{sec:protocol}
+
+The claim under test is narrow and falsifiable: \emph{at a fixed inference budget, does
+\emph{where} the extra resolution is spent change tiny-object accuracy, and by how much?}
+Everything in this section exists to make that question answerable with a number that
+survives a reviewer, so the protocol is stated before any result and is released with the
+paper as a frozen configuration file (SHA-256 in Appendix~\ref{app:repro}).
+
+\subsection{Budget, windows and arms}
+\label{sec:budget}
+
+A detector $\mathcal{D}$ with frozen weights is applied once to the full image
+($B_0=1$ forward). A policy then selects $k$ windows
+$W=\{(x_i,y_i,s_i)\}_{i\le k}$ of a fixed side $s$, each magnified by $m$ before a second
+pass, so the per-image budget is $B=1+k$ forwards and the window area is identical across
+arms. Choosing $s$ from a $g\times g$ grid keeps the comparison discrete: the arms differ in
+\emph{which} cells are visited, never in how much area is visited.
+
+Five arms share the same $k$, $s$, $m$, merge rule and scoring code:
+\begin{enumerate}
+\item \textbf{uniform} --- $k$ windows on a deterministic spread over the grid (the
+      budget-matched analogue of tiling);
+\item \textbf{random} --- $k$ cells sampled uniformly per image, repeated over five seeds so
+      that the control's own variance is visible rather than assumed;
+\item \textbf{density routing} --- cells ranked by the score mass of the frozen detector's
+      own sub-8-px predictions, with each window centred on the predicted centroid of the
+      selected cell;
+\item \textbf{utility scoring} --- a fixed, auditable linear score over
+      (count, score mass, minimum extent); it stands in for a learned selector and is
+      reported as such, not as a reproduced method;
+\item \textbf{cross-image allocation} --- the candidate of this paper, which keeps the
+      \emph{batch total} $\sum_i k_i = kN$ but redistributes $k_i\in[0,k_{\max}]$ by predicted
+      deficit. Its gated floor and marginal-utility allocation are given in
+      Appendix~\ref{app:alloc}.
+\end{enumerate}
+
+Baselines spend exactly $k$ forwards per image. The candidate cannot: its intervention
+\emph{is} the redistribution, so a per-image equality constraint would nullify the treatment
+before it is applied. We therefore match cost at the batch level and log the realised
+per-image forward count for every arm, so that any reader can audit the matching. This is a
+protocol decision, not a reported result, and it is the first thing we pre-registered.
+
+\subsection{Crop inference and merging}
+\label{sec:merge}
+
+A crop is read from the original image, resized by $m$ with bicubic interpolation, passed to
+the same frozen detector, and mapped back to original coordinates. With detector output in
+centre form $(c_x,c_y,w,h)$ inside a crop of scale $m$ anchored at $(r_x,r_y)$ the mapping is
+\begin{equation}
+x_0=\frac{c_x}{m}+r_x-\frac{w}{2m},\qquad y_0=\frac{c_y}{m}+r_y-\frac{h}{2m},
+\qquad w'=\frac{w}{m},\; h'=\frac{h}{m},
+\end{equation}
+followed by clipping to the window and to the image. Both operations are stated explicitly
+because each of them, done wrongly, silently drives the sub-8-px AP of \emph{every} arm to
+zero while leaving overall AP almost unchanged: a centre treated as a corner shifts all boxes
+by half their extent, and magnifying twice (or not at all) rescales them by $m^{\pm1}$. During
+development both errors occurred and were caught only by an oracle check
+(Section~\ref{sec:ceiling}); they are the reason the released code carries a per-image
+coordinate assertion.
+
+The full-image pass is always kept and merged additively with per-class NMS at IoU $0.5$ and
+\emph{no} score cut-off: discarding the base pass collapses recall, and a cut-off removes true
+detections that the crop pass did not re-find. No arm is allowed to change the merge rule,
+because a merge change alone can move AP by several points and would confound placement.
+
+\subsection{Scoring and pre-registration}
+\label{sec:scoring}
+
+Accuracy is COCO AP$_{50:95}$~\cite{coco2014,pycocotools} computed over scale buckets defined
+on the object's extent \emph{in the original image}, with the sub-8-px bucket as the primary
+endpoint. The bucket is imposed through \texttt{areaRng}, i.e.\ annotations outside the range
+are ignored rather than deleted, and detections outside it are ignored in the same way. AP is
+taken at $\mathrm{maxDets}=100$.
+
+Uncertainty is a paired bootstrap over images: each replicate resamples image indices with
+replacement and the \emph{same} resample is applied to every arm, so intervals are computed on
+within-replicate differences. $B=1000$ replicates; the seed is fixed in the configuration file.
+A difference is called positive only when the two-sided $95\%$ interval excludes zero.
+
+The decision rule was frozen before the runs: a candidate passes only if (i) the primary
+endpoint's interval excludes zero, (ii) the direction agrees on at least two detector designs,
+and (iii) overall AP does not drop by more than $0.005$. A negative result is a permitted,
+pre-declared outcome; the third contribution of this paper is one.
+
+\subsection{Cost accounting}
+\label{sec:cost}
+
+The cost axis is the number of detector forwards per image, because it is the only quantity
+that is invariant to batch size, GPU and I/O. Params and GFLOPs are reported at the detector
+level ($640$~px), and a separate wall-clock table reports planning time, crop inference, merge
+time, p50, p95 and the worst image, on the stated device. We deliberately do not use wall-clock
+as the comparison axis: for the two-window protocol the forward count already fixes the
+algorithmic cost, and wall-clock ratios vary by a factor of two between an in-memory and a
+file-backed pipeline (we measured $1.95\times$ and $4.19\times$ for the same arm).

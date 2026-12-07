@@ -1,0 +1,94 @@
+% =====================================================================
+% Appendices — A: cross-image allocator;  B: reproduction manifest
+% =====================================================================
+
+\appendices
+
+\section{Cross-image allocation: rule and pseudocode}
+\label{app:alloc}
+
+The candidate arm keeps the batch total $\sum_i k_i = kN$ and chooses how to distribute it. It
+needs two quantities per image $i$: a set of grid cells with the base-pass detections that fall
+inside them, and a deficit
+\begin{equation}
+d_i=\sum_{j\in \mathrm{small}(i)}\frac{\tau-\mathrm{ext}(j)}{\tau},\qquad \tau=8\ \mathrm{px},
+\end{equation}
+where $\mathrm{small}(i)$ are the base-pass detections of $i$ whose extent is below $\tau$. The
+allocation is greedy on a concave utility $u_i(k)=d_i\,(1-e^{-k/1.5})$, which encodes diminishing
+returns: the first window on a dense image buys a lot, the third much less.
+
+\begin{algorithm}[t]
+\caption{Deficit-based batch allocation (candidate arm)}
+\label{alg:alloc}
+\begin{algorithmic}[1]
+\Require images $1..N$, deficits $d_i$, baseline windows $k$, cap $k_{\max}=3$
+\Ensure allocation $k_i$ with $\sum_i k_i = kN$
+\State $k_i \gets 0$ for images with no base detection
+\State $k_i \gets 1$ for images with $d_i = 0$
+\State $k_i \gets k$ otherwise \Comment{protects images that do have small objects}
+\State $R \gets kN - \sum_i k_i$ \Comment{surplus released by uninformative images}
+\State $H \gets$ max-heap of $\big(u_i(k_i+1)-u_i(k_i),\,i\big)$ over all $i$
+\While{$R > 0$ and $H \neq \emptyset$}
+  \State $(g,i) \gets \Call{Pop}{H}$
+  \If{$k_i \ge k_{\max}$}
+    \State \textbf{continue}
+  \EndIf
+  \State $k_i \gets k_i+1$; \ $R \gets R-1$
+  \State $\Call{Push}{H,\big(u_i(k_i+1)-u_i(k_i),\,i\big)}$
+\EndWhile
+\State place $k_i$ windows on image $i$ by the per-image density rule
+\end{algorithmic}
+\end{algorithm}
+
+Two details decide whether the arm can work at all. First, images that hold large detections are
+never raided: a window that covers $\ge 32$\,px objects is not wasted, so taking it away costs
+overall AP. Second, the floor of one window for zero-deficit images is what creates the surplus
+--- without it, a batch in which every image has at least one detection degenerates to $k_i=k$
+and the arm becomes literally identical to the baseline (this is what happens on RT-DETR-L, where
+the two prediction files are byte-identical in count).
+
+\section{Reproduction manifest}
+\label{app:repro}
+
+The frozen configuration, the six checkpoints and the three evaluation annotation files are listed
+with SHA-256 below. Per-image predictions for every arm, the ledger of measured latency and
+forward counts, and the scoring script are released alongside; a new placement rule can be scored
+by dropping its predictions into the same directory layout and running the scorer with the same
+seed.
+
+\begin{table*}[h]
+\centering
+\caption{Artefacts and hashes. Sizes are decimal MB.}
+\label{tab:repro}
+\scriptsize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Artefact & SHA-256 (first 32 hex) & Size \\
+\midrule
+config\_matrix.yaml            & \texttt{22e87b12fc690f6fb1f1ca9444ed3213} & 0.01 \\
+YOLO11n VisDrone-640           & \texttt{4062f2668b6be296ed6582429a84863b} & 5.4 \\
+YOLO11n VisDrone-1280          & \texttt{1fd23e5d139151525873caa565c5bea7} & 5.5 \\
+RT-DETR-L VisDrone             & \texttt{17f483a9c6a1f07b3aeced980a4276e2} & 66.3 \\
+D-FINE-N VisDrone              & \texttt{0a7a1d15ca350712fa9412c236232fd3} & 60.9 \\
+YOLO11n TinyPerson             & \texttt{a2dd7e2dfe562385b3e222ad85a80ce4} & 5.5 \\
+YOLO11n DOTA                   & \texttt{70882a6dc6d1f5483a7cbf0931e15b4c} & 5.5 \\
+GT VisDrone-val                & \texttt{a6d0cb41377b87c878c86f5df712a858} & 4.5 \\
+GT TinyPerson (1200 subset)    & \texttt{57283ac2f8e14dcd97667d2435e75dfe} & 1.5 \\
+GT DOTA-v1 val                 & \texttt{9f7198862b0eafc6c6c0364066443145} & 3.4 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Three caveats are part of the manifest rather than the fine print. \emph{(i)} Detectors are
+trained for 15--40 epochs, far below the 50--220 of the benchmarks they come from, so absolute AP
+is not comparable with published tables. \emph{(ii)} The DOTA cell converts oriented boxes to
+their axis-aligned hulls, which inflates strongly rotated targets. \emph{(iii)} The TinyPerson
+cell uses a 1200-image subset of the released validation split and native 640-px tiles, so its
+absolute numbers are not the dataset's benchmark numbers.
+
+Two implementation hazards are worth recording because both were observed during development and
+both silently zero the primary endpoint: treating the detector's centre-form output as a corner
+(shifting every box by half its extent), and magnifying a crop for inference without dividing the
+returned coordinates by the same factor. The released scorer asserts that every predicted box
+lies inside its image, which catches both.

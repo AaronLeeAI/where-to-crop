@@ -1,0 +1,130 @@
+# go/no-go 预注册配置矩阵（Where to Crop → 跨图预算再分配）
+# 生成日期：2026-12-03
+# 规则：本文件冻结后不再改动；任何字段变更须单独提交 config_matrix.v2.yaml 并记录理由。
+# 用法：eval_paired_bootstrap.py --config config_matrix.yaml --dry-run 先看计划清单。
+
+experiment:
+  name: gonogo_cross_image_budget
+  hypothesis: >
+    在总前向预算不变（≈3x/图）的前提下，把裁剪预算从"每图固定两窗"
+    改为"batch 内按预测小目标缺口重分配 k∈[1,3]"，可在 <8px AP50:95 上
+    稳定优于同成本随机放置与现规则；若不能优于复现的 learned top-k，则不走方法路线。
+
+# ---- 冻结的协议常数（与现稿一致，不得逐臂改动）----
+protocol:
+  full_image_pass: true          # 必须保留全图 pass，additive 融合
+  merge: per_class_nms_no_score_cutoff
+  nms_iou: 0.5                   # 若与现稿不同，在此处显式改写并说明
+  grid_g: 3
+  k_default: 2
+  band: [0.0, 1.0]
+  crop_magnification_m: 3.0      # VisDrone/AI-TOD 主协议；DOTA 类大图另设 2.0
+  forward_budget_target: 3.0     # 每图检测器前向次数（主终点成本轴）
+  # 基线臂逐图相等；候选臂是跨图重分配，"逐图相等"会机械地抹掉干预本身，
+  # 因此匹配层级定在 batch 总前向数（1+k 倍图数），并逐图记录实测值以备审计。
+  budget_matching: equal_total_forwards_per_batch
+  budget_matching_per_arm:
+    uniform: per_image_equal
+    random: per_image_equal
+    current_rule: per_image_equal
+    learned_topk: per_image_equal
+    cross_image_alloc: batch_total_equal
+  weights: single_checkpoint_per_run       # 不许按验证集挑 ckpt
+  eval_once_per_domain: true               # 留出域只评估一次
+
+# ---- 自变量 ----
+arms:
+  - id: uniform
+    kind: baseline_fixed
+    desc: 均匀铺窗，同面积同窗数，位置与预测无关
+  - id: random
+    kind: control
+    desc: 等预算随机放置，窗大小/窗数与候选臂逐图相同；需 N>=5 次随机种子取均值，并报离散度
+  - id: current_rule
+    kind: incumbent
+    desc: 现稿 density 或 centroid 规则（每图 <=2 窗），作为"不升级也能拿到的下界"
+  - id: learned_topk
+    kind: reproduced_baseline
+    desc: 复现的同类最强——ViCrop-Det 的 SAE 注意力熵选窗，或 MRU 式 HGB 效用回归；取成本更低者
+    reproduce_requirements:
+      - 使用其公开默认超参，不许在我们的验证集上调参
+      - 报其原文指标与本协议指标的差异，说明差距来源
+  - id: cross_image_alloc
+    kind: candidate
+    desc: 本文候选——batch 内按预测小目标缺口做预算再分配（k∈[1,3]），总和固定
+    implementation_notes:
+      - 分配信号只能来自冻结检测器已有的全图 pass，不许引入训练
+      - 每图 k 由缺口排序与全局预算共同决定；空图/无预测图 k=0
+      - 记录每图实际前向数，须与对照臂逐图相等（budget_matching: strict）
+
+# ---- 实验面 ----
+cells:
+  - id: visdrone_dfine
+    dataset: VisDrone-val            # 548 图，2000x1500
+    detector: D-FINE-N
+    role: primary
+  - id: visdrone_rtdetr
+    dataset: VisDrone-val
+    detector: RT-DETR-L
+    role: primary_hard             # clustering-focus 在此仅 0.98x，最硬测试点
+  - id: aitod_dfine
+    dataset: AI-TOD-val              # 2804 图，~800x800
+    detector: D-FINE-N
+    role: primary
+  - id: aitod_yolo26n
+    dataset: AI-TOD-val
+    detector: YOLO26n
+    role: secondary                # 关注总体 AP 是否仍为负 (-0.0102)
+
+# ---- 终点 ----
+endpoints:
+  primary:
+    metric: AP50:95
+    subset: extent_lt_8px            # 原图像素 extent < 8，面积 < 64 px^2
+    comparison: cross_image_alloc vs max(random, current_rule, learned_topk)
+  secondary:
+    - overall AP50:95               # 不得显著下降
+    - extent_8_16px AP              # 增益不得只靠挤走中等目标
+    - per_image_forward_count       # 成本是否严格相等
+  cost_logging:                     # 逐臂必填，缺一项即视为未完成
+    - params_M
+    - gflops_at_640
+    - latency_p50_ms
+    - latency_p95_ms
+    - planning_overhead_ms          # 选窗决策本身耗时
+    - worst_case_latency_ms         # 单图最慢
+    - device
+
+# ---- 预注册判据（先写死，事后不得改）----
+decision_rule:
+  bootstrap:
+    unit: image                     # 按图重采样，配对
+    replicates: 1000
+    ci: 0.95
+    seed: 20261203
+  pass_all:
+    - primary_ci_excludes_zero: true
+    - direction_consistent_detectors: ">=2"     # 主终点同向的检测器数
+    - overall_ap_not_significantly_lower: true
+  fail_any:
+    - primary_ci_includes_zero: true
+    - learned_topk_beats_candidate_on_primary: true
+    - overall_ap_drop_gt: 0.005
+  interpretation:
+    pass: 进入完整投稿形态（补第 3 独立域 + 第 4 家族 + 效率表）
+    fail: 退回"评估协议与诊断工具"定位；B 路线不得作为主路
+
+# ---- 复现清单（交付时逐项勾选）----
+artifacts_required:
+  - per_image_predictions_json_per_arm  # COCO results 格式
+  - scoring_script_sha256
+  - config_snapshot
+  - checkpoint_paths_and_sha256
+  - gpu_model_and_driver
+  - random_arm_seeds
+
+# ---- 数据契约（评分脚本据此读取）----
+io_contract:
+  gt: COCO instance json（images/annotations/categories；bbox 为原图像素 xywh）
+  preds: COCO results json（image_id/category_id/bbox/score）
+  bucket: extent（原图像素线性尺度），脚本内部换算为 area = extent^2
