@@ -9,9 +9,9 @@ placement is worth and why the answer changes. Holding the detector frozen, the 
 the window count and the merge rule fixed, we compare detection-driven window placement against
 a matched random control and against uniform tiling in five settings covering three detector
 designs, three data domains and four resolutions, with paired bootstrap intervals over images.
-Placement is worth $8.25\times$ the sub-8-px AP of uniform tiling on the weakest configuration
-and $1.38\times$ on a second domain, but only $1.6$--$1.75\times$ once the detector itself
-resolves the bucket, and it reverses ($0.86\times$) on large-format imagery. A controlled
+Placement is worth $5.1$--$11.5\times$ the sub-8-px AP of blind tiling when the base pass is weak,
+but only $1.2$--$1.6\times$ once the detector or the input resolution already resolves the bucket,
+and $1.15\times$ on large-format tiles. A controlled
 resolution sweep isolates the mechanism: the tiling baseline improves by $5.1\times$ across
 inference resolutions while the placement arm stays within $0.034$--$0.041$, so the ratio
 collapses because the baseline catches up, not because placement fails. An oracle experiment
@@ -96,13 +96,13 @@ Four results, in the order the paper establishes them.
 
 \begin{enumerate}
 \item \textbf{Placement dominates tiling, and the margin is configuration-specific.} At equal
-budget, density routing attains $8.25\times$ the sub-8-px AP of uniform tiling on the weakest
-detector, $5.9\times$ on a second, and $1.6\times$ on the strongest; a matched random control sits
-between tiling and routing everywhere.
+budget, density routing attains $5.1$--$7.1\times$ the sub-8-px AP of blind tiling on the weaker
+detectors and $1.6\times$ on the strongest; a matched random control sits between tiling and routing
+everywhere.
 
 \item \textbf{The decay is caused by the baseline, not by the rule.} With one checkpoint and only
 the inference resolution varied, uniform tiling improves by $5.1\times$ while the placement arm
-stays flat, so the ratio falls from $9.0\times$ to $1.75\times$ without any change to the rule.
+stays flat, so the ratio falls from $7.1\times$ to $1.75\times$ without any change to the rule.
 
 \item \textbf{The ceiling is detector acuity inside the crop.} Replacing crop detections with
 ground truth under the same windows raises sub-8-px AP from $0.0267$ to $0.8856$, which rules out

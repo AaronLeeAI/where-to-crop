@@ -14,14 +14,14 @@ plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 7,
 # ---------------------------------------------------------------- figure 1
 # (uniform sub-8px AP, density/uniform ratio, label, filled?)
 pts = [
-    (0.0045, 5.93, "YOLO11n-640", True),
-    (0.0068, 8.25, "D-FINE-N-640", True),
-    (0.0130, 2.62, "YOLO11n@960", True),
+    (0.0057, 7.05, "YOLO11n-640", True),
+    (0.0109, 5.12, "D-FINE-N-640", True),
+    (0.0141, 2.42, "YOLO11n@960", True),
     (0.0232, 1.75, "YOLO11n@1280", True),
-    (0.0401, 1.60, "RT-DETR-L-640", True),
-    (0.0570, 1.38, "TinyPerson", True),
-    (0.0041, 14.4, "YOLO11n-tiles", True),
-    (0.0148, 0.86, "DOTA (8-16 px)", False),
+    (0.0400, 1.61, "RT-DETR-L-640", True),
+    (0.0640, 1.23, "TinyPerson", True),
+    (0.0051, 11.5, "YOLO11n-tiles", True),
+    (0.0111, 1.15, "DOTA (8-16 px)", False),
 ]
 x = np.array([p[0] for p in pts])
 y = np.array([p[1] for p in pts])
@@ -54,7 +54,7 @@ plt.close(fig)
 
 # ---------------------------------------------------------------- figure 2
 sz = [640, 960, 1280]
-uni = [0.0045, 0.0130, 0.0232]
+uni = [0.0057, 0.0141, 0.0232]
 den = [0.0405, 0.0340, 0.0406]
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.3))

@@ -413,8 +413,25 @@ def select_windows(arm: str, cells: Sequence[Rect], dets: Dets, k: int, side: fl
                    w: float, h: float, rng: random.Random) -> List[Rect]:
     stats = _cell_stats(cells, dets)
     if arm == "uniform":
-        idx = [int(round(i * (len(cells) - 1) / max(k - 1, 1))) for i in range(k)] if k > 1 else [len(cells) // 2]
-        return [clamp_window(c[0] + c[2] / 2, c[1] + c[3] / 2, side, w, h) for c in (cells[i] for i in idx)]
+        # cover the frame: split into k equal-area blocks (factorisation closest to the image
+        # aspect) and centre one window in each. The previous grid-index spread put both windows
+        # in opposite corners at k=2, which under-covered the frame and inflated every ratio.
+        best = None
+        for rows in range(1, k + 1):
+            if k % rows:
+                continue
+            cols = k // rows
+            score = abs((w / cols) / (h / rows) - 1.0)
+            if best is None or score < best[0]:
+                best = (score, rows, cols)
+        _, rows, cols = best
+        out = []
+        for r in range(rows):
+            for c in range(cols):
+                cx = (c + 0.5) * w / cols
+                cy = (r + 0.5) * h / rows
+                out.append(clamp_window(cx, cy, side, w, h))
+        return out
     if arm == "random":
         picks = rng.sample(range(len(cells)), k=min(k, len(cells)))
         return [clamp_window(cells[i][0] + cells[i][2] / 2, cells[i][1] + cells[i][3] / 2, side, w, h) for i in picks]

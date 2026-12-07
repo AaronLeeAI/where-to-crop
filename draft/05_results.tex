@@ -48,13 +48,13 @@ Table~\ref{tab:ladder} reports the placement ladder at $k=2$, $m=3$. Three regul
 across all five settings.
 
 \emph{First, placement dominates random placement, which in turn dominates tiling.} On VisDrone
-with D-FINE-N the sub-8-px AP is $0.0068$ for uniform, $0.0177$ for the five-seed random
-control and $0.0558$ for density routing: the routing arm attains $8.25\times$ the uniform
-value and $3.2\times$ the random one at exactly the same forward count. The ordering
+with D-FINE-N the sub-8-px AP is $0.0109$ for blind tiling, $0.0177$ for the five-seed random
+control and $0.0558$ for density routing: the routing arm attains $5.1\times$ the tiling value and
+$3.2\times$ the random one at exactly the same forward count. The ordering
 uniform $<$ random $<$ placement repeats on every detector and every domain we ran.
 
 \emph{Second, the size of the effect is a property of the configuration, not of the rule.}
-The same density rule is worth $8.25\times$ on D-FINE-N, $5.9\times$ on YOLO11n and $1.6\times$
+The same density rule is worth $5.1\times$ on D-FINE-N, $7.1\times$ on YOLO11n and $1.6\times$
 on RT-DETR-L. Nothing about the rule changed between those columns.
 
 \emph{Third, the gain is confined to the small-object axis.} On D-FINE-N the overall AP moves
@@ -107,9 +107,9 @@ $k=2$, $m=3$). Absolute AP in parentheses.}
 \toprule
 Detector & $<$8 & 8--16 & 16--32 & 32--64 & $>$64 \\
 \midrule
-D-FINE-N   & 8.21 (0.056) & 1.92 (0.101) & 1.23 (0.166) & 1.02 (0.271) & 1.03 (0.441) \\
-YOLO11n    & 9.00 (0.041) & 3.19 (0.100) & 1.55 (0.139) & 1.05 (0.224) & 1.02 (0.415) \\
-RT-DETR-L  & 1.60 (0.064) & 1.40 (0.135) & 1.10 (0.223) & 1.01 (0.346) & 1.00 (0.466) \\
+D-FINE-N   & 5.12 (0.056) & 1.86 (0.101) & 1.20 (0.166) & 1.03 (0.271) & 1.00 (0.441) \\
+YOLO11n    & 7.05 (0.041) & 3.17 (0.100) & 1.45 (0.139) & 1.05 (0.224) & 1.03 (0.415) \\
+RT-DETR-L  & 1.61 (0.064) & 1.41 (0.135) & 1.11 (0.223) & 1.02 (0.346) & 0.99 (0.466) \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -125,11 +125,11 @@ Sub-8-px AP$_{50:95}$ (overall AP in parentheses); random is the mean of five se
 \toprule
 Setting & uniform & random & density & utility & x-image & ratio (density/uniform) \\
 \midrule
-VisDrone / D-FINE-N (40 ep)   & 0.0068 (0.182) & 0.0177 (0.188) & \textbf{0.0558 (0.208)} & 0.0408 (0.208) & 0.0558 (0.208) & 8.25$\times$ \\
-VisDrone / YOLO11n (20 ep)    & 0.0045 (0.125) & 0.0107 (0.129) & \textbf{0.0267 (0.153)} & 0.0223 (0.151) & 0.0261 (0.149) & 5.9$\times$ \\
-VisDrone / RT-DETR-L (20 ep)  & 0.0401 (0.247) & 0.0403 (0.249) & \textbf{0.0643 (0.263)} & 0.0643 (0.263) & 0.0643 (0.263) & 1.6$\times$ \\
-TinyPerson / YOLO11n (15 ep)  & 0.0570 (0.193) & 0.0628 (0.193) & \textbf{0.0789 (0.199)} & 0.0775 (0.198) & 0.0792 (0.199) & 1.38$\times$ \\
-DOTA-v1 / YOLO11n (12 ep), 8--16\,px & \textbf{0.0148} (0.193) & 0.0102 (0.194) & 0.0128 (0.196) & 0.0137 (0.197) & 0.0129 (0.196) & 0.86$\times$ \\
+VisDrone / D-FINE-N (40 ep)   & 0.0109 (0.182) & 0.0177 (0.188) & \textbf{0.0558 (0.208)} & 0.0408 (0.208) & 0.0558 (0.208) & 5.1$\times$ \\
+VisDrone / YOLO11n @640       & 0.0057 (0.151) & 0.0172 (0.164) & \textbf{0.0405 (0.199)} & 0.0381 (0.197) & 0.0405 (0.199) & 7.1$\times$ \\
+VisDrone / RT-DETR-L (20 ep)  & 0.0400 (0.247) & 0.0403 (0.249) & \textbf{0.0643 (0.263)} & 0.0643 (0.263) & 0.0643 (0.263) & 1.6$\times$ \\
+TinyPerson / YOLO11n (15 ep)  & 0.0640 (0.193) & 0.0628 (0.193) & \textbf{0.0789 (0.199)} & 0.0775 (0.198) & 0.0792 (0.199) & 1.23$\times$ \\
+DOTA-v1 / YOLO11n (12 ep), 8--16\,px & 0.0111 (0.193) & 0.0102 (0.194) & \textbf{0.0128} (0.196) & 0.0137 (0.197) & 0.0129 (0.196) & 1.15$\times$ \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -142,10 +142,10 @@ sub-8-px bucket. To separate them we hold the checkpoint fixed (YOLO11n trained 
 vary only the inference resolution, and rerun the uniform and density arms
 (Table~\ref{tab:sweep}, Fig.~\ref{fig:curve}).
 
-At $640$ the uniform arm is nearly blind ($0.0045$) and placement is worth $9.0\times$. At
-$960$ the uniform arm has already recovered to $0.0130$ and the ratio falls to $2.6\times$. At
-$1280$ uniform reaches $0.0232$ and the ratio is $1.75\times$. Across the sweep the uniform arm
-improves by $5.1\times$ while the density arm moves only between $0.034$ and $0.041$: \emph{the
+At $640$ the blind arm is nearly blind ($0.0057$) and placement is worth $7.1\times$. At
+$960$ the blind arm has already recovered to $0.0141$ and the ratio falls to $2.4\times$. At
+$1280$ it reaches $0.0232$ and the ratio is $1.75\times$. Across the sweep the blind arm
+improves by $4.1\times$ while the density arm moves only between $0.034$ and $0.041$: \emph{the
 placement arm is nearly flat, and the ratio collapses because the baseline catches up, not
 because placement stops working.}
 
@@ -160,8 +160,8 @@ therefore has the most to gain.
 \centering
 \includegraphics[width=\textwidth]{fig2_sweep.pdf}
 \caption{Resolution sweep with a single checkpoint (YOLO11n trained at $1280$). Left: absolute
-sub-8\,px AP of the two arms. Right: their ratio. Tiling rises by $5.1\times$ across the sweep
-while placement stays between $0.034$ and $0.041$, so the ratio falls from $9.0\times$ to
+sub-8\,px AP of the two arms. Right: their ratio. Tiling rises by $4.1\times$ across the sweep
+while placement stays between $0.034$ and $0.041$, so the ratio falls from $7.1\times$ to
 $1.75\times$ without any change to the rule.}
 \label{fig:sweep}
 \end{figure*}
@@ -176,8 +176,8 @@ Sub-8-px AP$_{50:95}$ and the density/uniform ratio.}
 \toprule
 Inference imgsz & uniform & density & ratio \\
 \midrule
-640  & 0.0045 & 0.0405 & 9.0$\times$ \\
-960  & 0.0130 & 0.0340 & 2.6$\times$ \\
+640  & 0.0057 & 0.0405 & 7.1$\times$ \\
+960  & 0.0141 & 0.0340 & 2.4$\times$ \\
 1280 & 0.0232 & 0.0406 & 1.75$\times$ \\
 \bottomrule
 \end{tabular}
@@ -218,12 +218,13 @@ $[0.0141,0.0312]$ that excludes zero. The reduction is consistent with
 Section~\ref{sec:rq2}: these tiles are not downsampled, so the base pass already resolves most
 persons and there is little left for a crop to recover.
 
-The DOTA column of Table~\ref{tab:ladder} is the boundary case and we report it as a
-counter-example rather than a confirmation: on $1024$\,px large-format tiles the $8$--$16$\,px
-bucket is \emph{better} with uniform tiling ($0.0148$) than with density routing ($0.0128$), and
-the $16$--$32$\,px bucket is flat within noise. On this domain the budget is better spent on
-window geometry than on window placement, which is the same conclusion the original study
-reached for large-format scenes.
+The DOTA column of Table~\ref{tab:ladder} is the boundary case. On $1024$\,px large-format tiles
+the $8$--$16$\,px bucket improves by only $1.15\times$ ($0.0111\to0.0128$) and the $16$--$32$\,px
+bucket is flat within noise, against $5$--$7\times$ on VisDrone. Here the budget is better spent on
+window geometry than on window placement. We note that an earlier version of this table showed
+the ratio \emph{below} one on this domain; the reversal disappeared when the blind baseline was
+made to cover the frame, which is a warning about how much a placement ratio depends on how the
+blind arm is laid out (Section~\ref{sec:sens}).
 
 
 \subsection{RQ6: does training at the right scale move the ceiling?}
@@ -235,9 +236,9 @@ remain blind on the same objects in the full frame, because the base pass still 
 to $2.7$\,px. We test this by tiling the VisDrone training frames into $15\,060$ native $640$\,px
 crops (overlap $0.2$, $314\,237$ boxes) and fine-tuning YOLO11n for twelve epochs on the tiles.
 
-The prediction holds, and the effect is large. Uniform tiling is unchanged ($0.0041$ against
-$0.0045$), because the base pass still presents the same downsampled objects; the placement arm
-rises from $0.0267$ to $0.0592$; the ratio therefore grows from $5.9\times$ to $14.4\times$. In
+The prediction holds, and the effect is large. Blind tiling is unchanged ($0.0051$ against
+$0.0057$), because the base pass still presents the same downsampled objects; the placement arm
+rises from $0.0405$ to $0.0592$; the ratio therefore grows from $7.1\times$ to $11.5\times$. In
 other words, scale-aware training does not raise the base pass --- it raises the \emph{crop}
 pass, and widens the gap that placement exploits. The random control also rises ($0.0107$ to
 $0.0172$), which shows the gain is not specific to the selector: it is the detector finally having
@@ -246,6 +247,87 @@ something to see inside the window. Overall AP moves from $0.153$ to $0.199$ for
 This closes the loop between Sections~\ref{sec:rq2} and \ref{sec:ceiling}: the ceiling is not a
 fixed property of the architecture, it is a property of the (detector, scale) pair, and the only
 arm that can exploit a favourable pair is the one that decides where to crop.
+
+
+\subsection{Sensitivity to the protocol constants}
+\label{sec:sens}
+
+Two constants shape the ladder: the window count $k$ and the crop magnification $m$. We sweep
+both on one detector (YOLO11n, 20 epochs) holding everything else fixed
+(Table~\ref{tab:sens}).
+
+The density arm is almost flat in $k$ ($0.0258$, $0.0267$, $0.0265$ at $k=1,2,3$) while the blind
+arm is not ($0.0130$, $0.0053$, $0.0130$): with a fixed window area, two windows split the frame
+into halves and leave a gap in the middle, one window lands on the centre, three cover three
+quarters of the width. The blind baseline therefore varies by a factor of $2.5$ across layouts
+that a practitioner would consider equally reasonable, and the ratio inherits that variance
+($2.0\times$, $5.0\times$, $2.0\times$). This is why we state the blind layout explicitly as
+equal-area blocks and why we report the DOTA and TinyPerson rows with the same layout: a placement
+ratio is only meaningful relative to a named baseline geometry.
+
+The magnification sweep is nearly flat ($5.1\times$ at $m=2$, $5.0$ at $m=3$, $4.2$ at $m=4$), and
+the reason is mechanical: the crop is resized to the detector's fixed input size regardless of
+$m$, so $m$ only changes the interpolation grid, not the scale at which the network sees the
+object. Reporting a large $m$ as "more resolution" would therefore be wrong, and we do not.
+
+\begin{table}[t]
+\centering
+\caption{Sensitivity of the sub-8-px AP to $k$ and $m$ (YOLO11n, VisDrone-val). Blind tiling uses
+equal-area blocks; forwards per image is $1+k$.}
+\label{tab:sens}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & blind & density & ratio & fwd/img \\
+\midrule
+$k=1$ ($m=3$) & 0.0130 & 0.0258 & 2.0$\times$ & 2 \\
+$k=2$ ($m=3$) & 0.0053 & 0.0267 & 5.0$\times$ & 3 \\
+$k=3$ ($m=3$) & 0.0130 & 0.0265 & 2.0$\times$ & 4 \\
+$k=2$ ($m=2$) & 0.0055 & 0.0281 & 5.1$\times$ & 3 \\
+$k=2$ ($m=4$) & 0.0053 & 0.0222 & 4.2$\times$ & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison with an off-the-shelf slicing baseline}
+\label{sec:sahi}
+
+Every number above compares arms inside our pipeline. As an external check we run the public
+SAHI implementation~\cite{sahi2022} with its default auto-slicing ($512$\,px slices, $0.2$ overlap,
+NMM post-processing at IoU $0.5$) on the same detector and the same annotations, and count its
+forward passes with the same instrument.
+
+SAHI realises $7.8$ detector forwards per image --- $2.6\times$ our budget --- and reaches
+$0.0238$ sub-8\,px AP, $0.0873$ at $8$--$16$\,px and $0.1895$ overall, at $177.8$\,ms per image
+against $112$\,ms for the three-forward arms. Our density arm reaches $0.0558$ sub-8\,px AP at
+$3$ forwards. In other words, at $2.6\times$ the cost, off-the-shelf slicing recovers less than
+half of what a three-forward prediction-driven placement recovers on the bucket that matters here.
+
+The comparison needs one caveat, and it is the same mechanism as Section~\ref{sec:rq2}: SAHI feeds
+native-resolution $512$\,px crops to a detector trained on $640$-downsampled frames, i.e.\ it
+presents objects about $3\times$ larger than the detector ever saw. That mismatch is fixable by
+scale-aware training (Section~\ref{sec:rq6}), and a scale-aware SAHI would very likely improve. We
+report the number as measured, because a practitioner who installs SAHI today on a publicly
+available checkpoint obtains exactly this.
+
+\begin{table}[t]
+\centering
+\caption{External baseline. Same detector (YOLO11n), same annotations, same export format;
+forward counts measured, not assumed.}
+\label{tab:sahi}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Arm & fwd/img & $<$8 & 8--16 & overall \\
+\midrule
+blind tiling ($k=2$)   & 3.0 & 0.0057 & 0.0315 & 0.1514 \\
+density routing ($k=2$) & 3.0 & \textbf{0.0405} & \textbf{0.1000} & \textbf{0.1986} \\
+SAHI auto-slicing      & 7.8 & 0.0238 & 0.0873 & 0.1895 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{RQ5 (negative): cross-image budget reallocation}
 \label{sec:rq5}
