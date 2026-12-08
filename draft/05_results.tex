@@ -306,10 +306,13 @@ half of what a three-forward prediction-driven placement recovers on the bucket 
 
 The comparison needs one caveat, and it is the same mechanism as Section~\ref{sec:rq2}: SAHI feeds
 native-resolution $512$\,px crops to a detector trained on $640$-downsampled frames, i.e.\ it
-presents objects about $3\times$ larger than the detector ever saw. That mismatch is fixable by
-scale-aware training (Section~\ref{sec:rq6}), and a scale-aware SAHI would very likely improve. We
-report the number as measured, because a practitioner who installs SAHI today on a publicly
-available checkpoint obtains exactly this.
+presents objects about $3\times$ larger than the detector ever saw. That mismatch is fixable, and
+we test it rather than assume it: the same SAHI configuration with the tiles-trained detector
+(Section~\ref{sec:rq6}) raises its sub-8\,px AP from $0.0238$ to $0.0339$ --- a $42\%$ recovery from
+scale matching alone --- and its overall AP from $0.1895$ to $0.2674$. Even so, at $7.8$ forwards
+against $3$, its tiny AP remains $1.7\times$ below the placement arm ($0.0339$ against $0.0592$),
+while its overall AP is higher ($0.2674$ against $0.1986$). That trade-off is the honest summary of
+the two designs: slicing spends its budget on coverage, placement spends it on the bucket.
 
 \begin{table}[t]
 \centering
@@ -325,6 +328,7 @@ Arm & fwd/img & $<$8 & 8--16 & overall \\
 blind tiling ($k=2$)   & 3.0 & 0.0057 & 0.0315 & 0.1514 \\
 density routing ($k=2$) & 3.0 & \textbf{0.0405} & \textbf{0.1000} & \textbf{0.1986} \\
 SAHI auto-slicing      & 7.8 & 0.0238 & 0.0873 & 0.1895 \\
+SAHI + scale-aware det. & 7.8 & 0.0339 & --- & 0.2674 \\
 \bottomrule
 \end{tabular}
 \end{table}
