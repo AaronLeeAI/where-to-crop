@@ -127,6 +127,7 @@ Setting & uniform & random & density & utility & x-image & ratio (density/unifor
 \midrule
 VisDrone / D-FINE-N (40 ep)   & 0.0109 (0.182) & 0.0177 (0.188) & \textbf{0.0558 (0.208)} & 0.0408 (0.208) & 0.0558 (0.208) & 5.1$\times$ \\
 VisDrone / YOLO11n @640       & 0.0057 (0.151) & 0.0172 (0.164) & \textbf{0.0405 (0.199)} & 0.0381 (0.197) & 0.0405 (0.199) & 7.1$\times$ \\
+VisDrone / D-FINE-N (seed 2)  & 0.0126 (0.192) & 0.0187 (0.196) & \textbf{0.0547 (0.217)} & 0.0445 (0.217) & 0.0548 (0.217) & 4.3$\times$ \\
 VisDrone / RT-DETR-L (20 ep)  & 0.0400 (0.247) & 0.0403 (0.249) & \textbf{0.0643 (0.263)} & 0.0643 (0.263) & 0.0643 (0.263) & 1.6$\times$ \\
 TinyPerson / YOLO11n (15 ep)  & 0.0640 (0.193) & 0.0628 (0.193) & \textbf{0.0789 (0.199)} & 0.0775 (0.198) & 0.0792 (0.199) & 1.23$\times$ \\
 DOTA-v1 / YOLO11n (12 ep), 8--16\,px & 0.0111 (0.193) & 0.0102 (0.194) & \textbf{0.0128} (0.196) & 0.0137 (0.197) & 0.0129 (0.196) & 1.15$\times$ \\
@@ -135,10 +136,18 @@ DOTA-v1 / YOLO11n (12 ep), 8--16\,px & 0.0111 (0.193) & 0.0102 (0.194) & \textbf
 \end{table*}
 
 
+A second training seed of D-FINE-N (same schedule, different initialisation) reproduces the
+placement arm to within $2\%$ ($0.0547$ against $0.0558$; paired $\Delta=+0.0432$, CI
+$[0.0264,0.0630]$ against $+0.0462$, CI $[0.0268,0.0683]$ for the first seed) while the blind baseline moves by $16\%$
+($0.0126$ against $0.0109$); the ratio therefore shifts from $5.1\times$ to $4.3\times$ for the same
+rule. That asymmetry --- the rule is stable, the denominator is not --- is the empirical core of the
+paper, and it is why we report a curve with a named baseline geometry rather than a single ratio.
+
 Table~\ref{tab:ci} gives the paired intervals for the three settings where the full arm matrix
 exists. Every interval excludes zero with $1000$ resamples over images: $+0.0462$
-$[0.0268,\,0.0683]$ on D-FINE-N, $+0.0242$ $[0.0092,\,0.0408]$ on RT-DETR-L and $+0.0147$
-$[0.0082,\,0.0215]$ on TinyPerson. The effect is therefore not a point estimate artefact, and its
+$[0.0268,\,0.0683]$ on D-FINE-N, $+0.0242$ $[0.0092,\,0.0408]$ on RT-DETR-L, $+0.0147$
+$[0.0082,\,0.0215]$ on TinyPerson and $+0.0432$ $[0.0264,\,0.0630]$ on the second D-FINE-N seed,
+whose interval overlaps the first seed's almost entirely. The effect is therefore not a point estimate artefact, and its
 width shrinks roughly in proportion to how much headroom the floor already leaves.
 
 \begin{table}[t]
@@ -154,6 +163,7 @@ Setting & $\Delta$ & $95\%$ CI & ratio \\
 \midrule
 D-FINE-N   & $+0.0462$ & $[0.0268,\,0.0683]$ & 5.1$\times$ \\
 RT-DETR-L  & $+0.0242$ & $[0.0092,\,0.0408]$ & 1.6$\times$ \\
+D-FINE-N (seed 2) & $+0.0432$ & $[0.0264,\,0.0630]$ & 4.3$\times$ \\
 TinyPerson & $+0.0147$ & $[0.0082,\,0.0215]$ & 1.2$\times$ \\
 \bottomrule
 \end{tabular}
@@ -217,7 +227,11 @@ this directly with an oracle: keep the real detector for the base pass, keep the
 but replace the crop detections with ground truth (Fig.~\ref{fig:ceiling}).
 
 With the real crop detector the sub-8-px AP is $0.0267$; with perfect crop detections and the
-same windows it is $0.8856$. Window coverage therefore cannot be the limiting factor --- if the
+same windows it is $0.8856$. We repeat the oracle on the D-FINE-N cell: $0.0558$ becomes $0.8675$.
+The ceiling is therefore almost detector-independent ($0.87$--$0.89$) while the realised arm differs
+by a factor of two between the two detectors, which is the cleanest statement of the mechanism: the
+windows already contain the information, and what changes between detectors is how much of it the
+crop pass can read. Window coverage therefore cannot be the limiting factor --- if the
 windows were missing the objects, no amount of detection quality inside them would help. The
 gap between the two bars is exactly the part of the pipeline that the placement literature
 implicitly assumes away, and it is why we report the ratio and the ceiling together: the ratio
