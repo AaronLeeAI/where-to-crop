@@ -134,6 +134,31 @@ DOTA-v1 / YOLO11n (12 ep), 8--16\,px & 0.0111 (0.193) & 0.0102 (0.194) & \textbf
 \end{tabular}
 \end{table*}
 
+
+Table~\ref{tab:ci} gives the paired intervals for the three settings where the full arm matrix
+exists. Every interval excludes zero with $1000$ resamples over images: $+0.0462$
+$[0.0268,\,0.0683]$ on D-FINE-N, $+0.0242$ $[0.0092,\,0.0408]$ on RT-DETR-L and $+0.0147$
+$[0.0082,\,0.0215]$ on TinyPerson. The effect is therefore not a point estimate artefact, and its
+width shrinks roughly in proportion to how much headroom the floor already leaves.
+
+\begin{table}[t]
+\centering
+\caption{Paired bootstrap over images for density routing against blind tiling, $1000$ replicates,
+sub-8-px AP. Positive means placement is better.}
+\label{tab:ci}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Setting & $\Delta$ & $95\%$ CI & ratio \\
+\midrule
+D-FINE-N   & $+0.0462$ & $[0.0268,\,0.0683]$ & 5.1$\times$ \\
+RT-DETR-L  & $+0.0242$ & $[0.0092,\,0.0408]$ & 1.6$\times$ \\
+TinyPerson & $+0.0147$ & $[0.0082,\,0.0215]$ & 1.2$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{RQ2: why does the effect decay?}
 \label{sec:rq2}
 

@@ -1,0 +1,59 @@
+{
+  "dfine": {
+    "ref": "uniform",
+    "point": {
+      "uniform": 0.010899930397270961,
+      "current_rule": 0.055787731124837536
+    },
+    "paired": {
+      "current_rule": {
+        "mean": 0.04620956437645452,
+        "lo": 0.026788408531646005,
+        "hi": 0.0682576845033997,
+        "p_gt0": 1.0,
+        "excludes_zero": true,
+        "n": 1000
+      }
+    },
+    "images": 548,
+    "replicates": 1000
+  },
+  "rtdetr": {
+    "ref": "uniform",
+    "point": {
+      "uniform": 0.039979694931820756,
+      "current_rule": 0.06425613331921654
+    },
+    "paired": {
+      "current_rule": {
+        "mean": 0.024152289089346447,
+        "lo": 0.00917603308157547,
+        "hi": 0.04075478544393776,
+        "p_gt0": 1.0,
+        "excludes_zero": true,
+        "n": 1000
+      }
+    },
+    "images": 548,
+    "replicates": 1000
+  },
+  "tinyperson": {
+    "ref": "uniform",
+    "point": {
+      "uniform": 0.06397070235673372,
+      "current_rule": 0.07885403473189996
+    },
+    "paired": {
+      "current_rule": {
+        "mean": 0.01466498192553014,
+        "lo": 0.008230614385915108,
+        "hi": 0.02150145246311976,
+        "p_gt0": 1.0,
+        "excludes_zero": true,
+        "n": 1000
+      }
+    },
+    "images": 1200,
+    "replicates": 1000
+  }
+}
