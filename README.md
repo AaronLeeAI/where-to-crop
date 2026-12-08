@@ -1,3 +1,5 @@
+> **进度看板：** [PROGRESS.md](PROGRESS.md) — 每次工作的状态、结果、修正与下一步都记在这里。
+
 # Where to Crop, and How Much It Is Worth
 
 Measurement code, paper draft and released results for a study of *budget-constrained resolution
